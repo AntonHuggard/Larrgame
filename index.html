@@ -28,7 +28,7 @@ button.on,button:focus-visible{background:#333}
 </div>
 </main>
 <script>
-const ART={"horned": ["#..........#", "##...##...##", "..#.####.#..", "...######...", "..#.####.#..", "..#..##..#..", "..########..", "..#.#..#.#..", "..#.#..#.#.."], "bomber": ["...#######...", "###.#####.###", "#.#..###..#.#", "..#########..", "......#......", "..#########..", "......#......", "..#########..", "...#######...", "....#####....", ".....###.....", "......#......"], "spider": [".####.....#......####.", ".....#....#.....#.....", "......#.######.#......", "...#...########...#...", "..#.#.#r######r#.#.#..", ".#...###r####r###...#.", "#.....##########.....#", "....##.#.#..#.#.##....", "...#...#......#...#...", ".......##....##......."], "hero": ["..#..#..", "..#..#..", ".######.", "##.##.##", "##.##.##", "########", ".#....#.", "##....##"], "walker": ["..#...#..", "..#####..", "....#....", "....#....", "...###...", "..#####..", ".##...##.", "###...###", "#########", "#.#####.#", "#.#####.#", "#.#####.#", "#.#.#.#.#", "#.#.#.#.#"], "tripod": [".........#.........", ".........#.........", ".........#.........", "........#.#........", "........#.#........", ".......#.#.#.......", ".......#.#.#.......", "......#.###.#......", ".....#...#...#.....", "....###..#..###....", "..##...#.#.#...##..", "##......###......##"], "fbomber": ["#..#######..#", "###..###..###", "..#..###..#..", "..#########..", "......#......", "..#########..", "......#......", "..#########..", "...#######...", "....#####....", ".....###.....", "......#......"], "heroB": ["...#..#...", "..b#bb#b..", ".b######b.", "b##.##.##b", "b##.##.##b", "b########b", "..#bbbb#..", ".##....##."]}, SC=["........................................................................#..................", "........................................................................#..................", "...............................#######..................................#..................", "............................###.#####.###...............................#..................", "............................#.#..###..#.#...............................#..................", "..............................#########.................................#..................", "..................................#.....................................#..................", "..............................#########.................................#..................", "..................................#.....................................#..................", "..............................#########........................####.....#......####........", "...#..........#................#######.............................#....#.....#............", "...##...##...##.................#####...............................#.######.#.............", ".....#.####.#....................###.............................#...########...#..........", "......######......................#.............................#.#.#r######r#.#.#.........", ".....#.####.#..................................................#...###r####r###...#........", ".....#..##..#.................................................#.....##########.....#.......", ".....########.....................r...............................##.#.#..#.#.##...........", ".....#.#..#.#.....................r..............................#...#......#...#..........", ".....#.#..#.#.....................r..................................##....##..............", "..................................r........................................................", "..................................r........................................................", "...........................................................................................", "...........................................................................................", "...........................................................................................", "....................##.....###...####...####....###....###...###.##..####..................", "....................##....##.##..##.##..##.##..##..#..##.##..######..##....................", "....................##....#####..#####..#####..##.....#####..##.#.#..###...................", "....................####..##.##..##.#...##.#...##.##..##.##..##...#..##....................", "....................####..##.##..##.##..##.##..##..#..##.##..##...#..##....................", "....................####..##.##..##.##..##.##..#####..##.##..##...#..####..................", "....................####..##.##..##.##..##.##...####..##.##..##...#..####..................", "...........................................................................................", "...........................................................................................", "...........................................................................................", "......g..g.................................................................................", "......g..g.................................................................................", "......g..g............................#................#...#...............................", "......g..g.............................................#####...............................", "...........................................#.............#......................#..........", ".........................................................#......................#..........", "...............................#.......#................###.....................#..........", "..................................#..r.................#####...................#.#.........", "......#..#...........................r................##...##..................#.#.........", "......#..#...........................r.######........###...###................#.#.#........", ".....######.....................#....r.#....#........#########................#.#.#........", "....##.##.##.....gggg.............#..r.#....#........#.#####.#...............#.###.#.......", "....##.##.##.........................r.#....#........#.#####.#..............#...#...#......", "....########.......................#####....#........#.#####.#.............###..#..###.....", ".....#....#........................#........#........#.#.#.#.#...........##...#.#.#...##...", "....##....##.......................#........#........#.#.#.#.#.........##......###......##.", "...................................#........#..............................................", "####################################........###############################################"];
+const ART={"horned": ["#..........#", "##...##...##", "..#.####.#..", "...######...", "..#.####.#..", "..#..##..#..", "..########..", "..#.#..#.#..", "..#.#..#.#.."], "bomber": ["...#######...", "###.#####.###", "#.#..###..#.#", "..#########..", "......#......", "..#########..", "......#......", "..#########..", "...#######...", "....#####....", ".....###.....", "......#......"], "spider": [".####.....#......####.", ".....#....#.....#.....", "......#.######.#......", "...#...########...#...", "..#.#.#r######r#.#.#..", ".#...###r####r###...#.", "#.....##########.....#", "....##.#.#..#.#.##....", "...#...#......#...#...", ".......##....##......."], "hero": ["..#..#..", "..#..#..", ".######.", "##.##.##", "##.##.##", "########", ".#....#.", "##....##"], "walker": ["..#...#..", "..#####..", "....#....", "....#....", "...###...", "..#####..", ".##...##.", "###...###", "#########", "#.#####.#", "#.#####.#", "#.#####.#", "#.#.#.#.#", "#.#.#.#.#"], "tripod": [".........#.........", ".........#.........", ".........#.........", "........#.#........", "........#.#........", ".......#.#.#.......", ".......#.#.#.......", "......#.###.#......", ".....#...#...#.....", "....###..#..###....", "..##...#.#.#...##..", "##......###......##"], "fbomber": ["#..#######..#", "###..###..###", "..#..###..#..", "..#########..", "......#......", "..#########..", "......#......", "..#########..", "...#######...", "....#####....", ".....###.....", "......#......"], "heroB": ["...#..#...", "..b#bb#b..", ".b######b.", "b##.##.##b", "b##.##.##b", "b########b", "..#bbbb#..", ".##....##."], "gspider": ["....#..............#...", "....##............##...", "...#..#..........#..#..", "...#...#.######.#...#..", "..#.....########.....#.", "..#....#r######r#....#.", ".#...####r####r####...#", ".#..#..##########..#..#", "#..#..#.#......#.#..#..", "#..#..#.##....##.#..#.."]}, SC=["........................................................................#..................", "........................................................................#..................", "...............................#######..................................#..................", "............................###.#####.###...............................#..................", "............................#.#..###..#.#...............................#..................", "..............................#########.................................#..................", "..................................#.....................................#..................", "..............................#########.................................#..................", "..................................#.....................................#..................", "..............................#########........................####.....#......####........", "...#..........#................#######.............................#....#.....#............", "...##...##...##.................#####...............................#.######.#.............", ".....#.####.#....................###.............................#...########...#..........", "......######......................#.............................#.#.#r######r#.#.#.........", ".....#.####.#..................................................#...###r####r###...#........", ".....#..##..#.................................................#.....##########.....#.......", ".....########.....................r...............................##.#.#..#.#.##...........", ".....#.#..#.#.....................r..............................#...#......#...#..........", ".....#.#..#.#.....................r..................................##....##..............", "..................................r........................................................", "..................................r........................................................", "...........................................................................................", "...........................................................................................", "...........................................................................................", "....................##.....###...####...####....###....###...###.##..####..................", "....................##....##.##..##.##..##.##..##..#..##.##..######..##....................", "....................##....#####..#####..#####..##.....#####..##.#.#..###...................", "....................####..##.##..##.#...##.#...##.##..##.##..##...#..##....................", "....................####..##.##..##.##..##.##..##..#..##.##..##...#..##....................", "....................####..##.##..##.##..##.##..#####..##.##..##...#..####..................", "....................####..##.##..##.##..##.##...####..##.##..##...#..####..................", "...........................................................................................", "...........................................................................................", "...........................................................................................", "......g..g.................................................................................", "......g..g.................................................................................", "......g..g............................#................#...#...............................", "......g..g.............................................#####...............................", "...........................................#.............#......................#..........", ".........................................................#......................#..........", "...............................#.......#................###.....................#..........", "..................................#..r.................#####...................#.#.........", "......#..#...........................r................##...##..................#.#.........", "......#..#...........................r.######........###...###................#.#.#........", ".....######.....................#....r.#....#........#########................#.#.#........", "....##.##.##.....gggg.............#..r.#....#........#.#####.#...............#.###.#.......", "....##.##.##.........................r.#....#........#.#####.#..............#...#...#......", "....########.......................#####....#........#.#####.#.............###..#..###.....", ".....#....#........................#........#........#.#.#.#.#...........##...#.#.#...##...", "....##....##.......................#........#........#.#.#.#.#.........##......###......##.", "...................................#........#..............................................", "####################################........###############################################"];
 const W=120,H=68,GY=57,BW=10,BH=8,CAP=68;
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const BLUE='#1a9fe8',COL={'#':'#fff',r:'#ed1c24',g:'#b5e61d',b:'#1a9fe8'};
@@ -100,11 +100,11 @@ for(const b of document.querySelectorAll('#pad button[data-k]')){const k=b.datas
 /* world: destructible squares. Each is a 10x8 mask; the outline is redrawn from what is left. */
 let blocks=[],gh=Array(W).fill(GY);
 const floorY=o=>{const t=o===P?Math.floor(o.w*3/8):o.ridden?Math.floor(o.w/2)-1:0;let m=1e9,any=0;for(let x=Math.max(0,Math.floor(o.x)+t);x<=Math.min(W-1,Math.ceil(o.x+o.w)-1-t);x++){m=Math.min(m,gh[x]);any=1}return !any?GY:m>=CAP?1e9:m};
-function crater(x){const c=Math.round(x);[1,2,4,4,4,2,1].forEach((d,i)=>{const k=c-3+i;if(k>=0&&k<W)gh[k]=Math.min(CAP,gh[k]+d)})}
+function crater(x){const c=Math.floor(x/5)*5;for(let k=c;k<c+5;k++)if(k>=0&&k<W)gh[k]=Math.min(CAP,gh[k]+4)}
 const makeBlocks=()=>[[31,GY-BH],[79,GY-BH],[12,35],[55,35],[98,35]].map(([x,y])=>({x,y,m:Array.from({length:BH},()=>Array(BW).fill(true))}));
 const cell=(b,i,j)=>i>=0&&i<BW&&j>=0&&(j<BH?b.m[j][i]:b.y+BH===GY&&b.m[BH-1][i]);
 function blockAt(r){if(r.ghost)return;const x0=Math.floor(r.x+.01),x1=Math.ceil(r.x+r.w-.01),y0=Math.floor(r.y+.01),y1=Math.ceil(r.y+r.h-.01);
- return blocks.find(b=>{if(b.fall)return false;if(r.walks&&b.y+BH<GY)return false;for(let y=Math.max(y0,b.y);y<Math.min(y1,b.y+BH);y++)for(let x=Math.max(x0,b.x);x<Math.min(x1,b.x+BW);x++)if(b.m[y-b.y][x-b.x])return true;return false})}
+ return blocks.find(b=>{if(b.fall||(r.ig&&b.taken))return false;if(r.walks&&b.y+BH<GY)return false;for(let y=Math.max(y0,b.y);y<Math.min(y1,b.y+BH);y++)for(let x=Math.max(x0,b.x);x<Math.min(x1,b.x+BW);x++)if(b.m[y-b.y][x-b.x])return true;return false})}
 // move one axis in small steps; returns false if a square (or the floor) stopped it
 function slide(o,axis,d){const n=Math.ceil(Math.abs(d)/.5)||1;for(let i=0;i<n;i++){const was=o[axis];o[axis]+=d/n;
   if(blockAt(o)){o[axis]=d>0?Math.max(was,Math.floor(o[axis]+(axis==='x'?o.w:o.h))-(axis==='x'?o.w:o.h)):was;if(blockAt(o))o[axis]=was;return false}
@@ -151,21 +151,25 @@ function makeBlocksRand(){const out=[],n=3+(Math.random()*4|0),mask=()=>Array.fr
  for(let t=0;t<60&&out.length<n;t++){const fl=Math.random()<.5,x=6+(Math.random()*(W-22)|0),y=fl?33+(Math.random()*6|0):GY-BH;
   if(out.some(b=>x<b.x+BW+3&&x+BW+3>b.x&&(fl||b.y+BH===GY||true)&&(b.y+BH===GY)===(y+BH===GY)))continue;
   if(out.some(b=>x<b.x+BW&&x+BW>b.x))continue;out.push({x,y,m:mask()})}return out}
-const inWater=o=>under&&waterY<GY&&o.y+o.h/2>waterY;
+const inWater=o=>under&&o.y+o.h>waterY;
 function waterDraw(){if(waterY>=GY)return;const wy=Math.round(waterY);g.globalAlpha=.42;g.fillStyle=env.water;for(let x=0;x<W;x++){const b=Math.min(gh[x],H);if(b>wy)g.fillRect(x,wy,1,b-wy)}g.globalAlpha=1;for(let x=0;x<W;x++)if((x+((time*5)|0))%5===0)rect(x,wy,1,1,'#bfe9ff')}
 function stealStep(e,dt){
- if(e.carry){const b=e.carry;e.y-=18*dt;b.y=Math.round(e.y+e.h);b.x=Math.round(e.x+e.w/2-BW/2);
-  if(b.y+BH<0){blocks=blocks.filter(o=>o!==b);e.carry=null;e.sc=4;beep(900,.3,'triangle',200,.04)}return true}
+ if(e.carry){const b=e.carry;e.y=Math.max(2,e.y-18*dt);b.y=Math.round(e.y+e.h);b.x=Math.round(e.x+e.w/2-BW/2);
+  if(e.y<=2.05){blocks=blocks.filter(o=>o!==b);e.carry=null;e.sc=4;beep(900,.3,'triangle',200,.04)}return true}
  if(e.sc===undefined)e.sc=2;e.sc-=dt;if(e.sc>0)return false;
- if(!e.target||!blocks.includes(e.target)||(e.target.taken&&e.target.owner!==e))e.target=null;
- if(!e.target){const free=blocks.filter(b=>!b.taken&&!b.fall);if(!free.length)return false;e.target=free[Math.random()*free.length|0]}
+ if(!e.target||!blocks.includes(e.target)||(e.target.taken&&e.target.owner!==e)||e.target.y+BH>=GY)e.target=null;
+ if(!e.target){const free=blocks.filter(b=>!b.taken&&!b.fall&&b.y+BH<GY);if(!free.length)return false;e.target=free[Math.random()*free.length|0]}
  const b=e.target,cx=b.x+BW/2,mx=e.x+e.w/2;
  if(Math.abs(cx-mx)>2){e.x+=Math.sign(cx-mx)*16*dt;e.y+=(9-e.y)*2*dt}
  else{e.y+=24*dt;if(e.y+e.h>=b.y){e.y=b.y-e.h;e.carry=b;b.taken=true;b.owner=e;e.target=null;beep(200,.25,'sawtooth',500,.05)}}
  return true}
+function topY(b,x0,x1){let m=null;for(let i=Math.max(0,Math.floor(x0)-b.x);i<=Math.min(BW-1,Math.ceil(x1)-1-b.x);i++){const j=b.m.findIndex(r=>r[i]);if(j>=0&&(m===null||j<m))m=j}return m===null?null:b.y+m}
+function botY(b,x0,x1){let m=null;for(let i=Math.max(0,Math.floor(x0)-b.x);i<=Math.min(BW-1,Math.ceil(x1)-1-b.x);i++){let j=-1;for(let k=BH-1;k>=0;k--)if(b.m[k][i]){j=k;break}if(j>=0&&(m===null||j>m))m=j}return m===null?null:b.y+m+1}
+function cutThread(e){e.gnd=1;e.a=ART.gspider;e.x+=(e.w-23)/2;e.w=23;e.h=10;e.walks=true;e.vy=0;e.vx=0;e.cool=1;
+ if(e.carry){const b=e.carry;b.taken=false;b.fall=1;b.vy=0;b.fy=b.y;e.carry=null}beep(900,.2,'triangle',150,.05)}
 function dismount(){if(P.ride){P.ride.ridden=false;P.ride=null;P.inv=Math.max(P.inv,1)}}
 function rideStep(dt){const r=P.ride;P.cs-=dt;P.cu-=dt;P.inv-=dt;P.trap=0;tickPow(dt);
- const dx=(inWater(r)?.5:1)*((K.right?1:0)-(K.left?1:0))*32,dy=(inWater(r)?.5:1)*((K.down?1:0)-(K.jump?1:0))*26;
+ const dx=(inWater(r)?.75:1)*((K.right?1:0)-(K.left?1:0))*32,dy=(inWater(r)?.75:1)*((K.down?1:0)-(K.jump?1:0))*26;
  const c={x:r.x,y:r.y-P.h,w:r.w,h:r.h+P.h,ridden:true};
  if(dx)slide(c,'x',dx*dt);if(dy)slide(c,'y',dy*dt);
  r.x=Math.max(0,Math.min(W-r.w,c.x));r.y=c.y+P.h;
@@ -181,7 +185,7 @@ function tickPow(dt){if(P.blue>0)P.blue-=dt;if(P.giant>0){P.giant-=dt;if(P.giant
 function boxLine(x,y,w,h,c){rect(x,y,w,1,c);rect(x,y+h-1,w,1,c);rect(x,y,1,h,c);rect(x+w-1,y,1,h,c)}
 function win(){state='win';wait=1.2;score+=1000;beep(600,.6,'square',1600,.08);if(score>best){best=score;try{localStorage.setItem('larr-best',best)}catch(e){}}}
 function descend(){under=true;depth++;score+=500;const r=P.ride;foes=r?[r]:[];beams=[];shots=[];rays=[];goods=[];goodT=30+Math.random()*20;
- gh=Array(W).fill(GY);env=randomEnv();CL=genCL();blocks=makeBlocksRand();waterY=GY;P.x=Math.max(0,Math.min(W-P.w,P.x));if(r){r.x=Math.max(0,Math.min(W-r.w,r.x));r.y=P.h+2;P.x=r.x+r.w/2-P.w/2;P.y=r.y-P.h}else P.y=-P.h-2;P.vy=0;P.inv=2.5;nextWave();waveT=2.6;beep(120,1,'sawtooth',30,.1)}
+ gh=Array(W).fill(GY);env=randomEnv();CL=genCL();blocks=makeBlocksRand();waterY=GY-3;P.x=Math.max(0,Math.min(W-P.w,P.x));if(r){r.x=Math.max(0,Math.min(W-r.w,r.x));r.y=P.h+2;P.x=r.x+r.w/2-P.w/2;P.y=r.y-P.h}else P.y=-P.h-2;P.vy=0;P.inv=2.5;nextWave();waveT=2.6;beep(120,1,'sawtooth',30,.1)}
 function rayBurst(){const cx=P.x+P.w/2,cy=P.y+P.h/2;beep(1000,.25,'sawtooth',200,.05);
  for(let a=0;a<8;a++){const dx=Math.cos(a*Math.PI/4),dy=Math.sin(a*Math.PI/4),pts=[];
   for(let d=P.w/2;d<140;d+=.7){const x=cx+dx*d,y=cy+dy*d;if(x<0||x>=W||y<0||y>=H||y>=floorY({x,w:1}))break;if(blockAt({x,y,w:1,h:1}))break;pts.push([x|0,y|0]);
@@ -200,9 +204,9 @@ function touching(a,A,ax,b,B,bx){ // pixel-exact contact
 
 function movePlayer(dt){
  if(P.ride){rideStep(dt);return}
- P.trap-=dt;const dx=((K.right?1:0)-(K.left?1:0))*34*(P.trap>0?.35:inWater(P)?.45:1);if(dx)P.dir=Math.sign(dx);
+ P.trap-=dt;const dx=((K.right?1:0)-(K.left?1:0))*34*(P.trap>0?.35:inWater(P)?.75:1);if(dx)P.dir=Math.sign(dx);
  if(dx){slide(P,'x',dx*dt);P.x=Math.max(0,Math.min(W-P.w,P.x))}
- if((tap.jump||tap.space)&&P.ground){P.vy=-70*(P.trap>0?.6:inWater(P)?.7:1)*(P.blue>0?1.414:1)*(P.giant>0?1.5:1);beep(180,.12,'square',420,.03)}
+ if((tap.jump||tap.space)&&P.ground){P.vy=-70*(P.trap>0?.6:inWater(P)?.9:1)*(P.blue>0?1.414:1)*(P.giant>0?1.5:1);beep(180,.12,'square',420,.03)}
  P.vy+=150*dt;if(!slide(P,'y',P.vy*dt))P.vy=0;P.ground=P.vy>=0&&standing(P);
  P.cs-=dt;P.cu-=dt;P.inv-=dt;
  if((P.blue>0)){if((K.side||tap.side||K.up||tap.up)&&P.cs<=0){P.cs=.35;rayBurst()}}
@@ -219,21 +223,27 @@ function moveFoe(e,dt){e.t+=dt;e.flash-=dt;e.cool-=dt;const cx=e.x+e.w/2,px=P.x+
    if(e.cool<=0&&Math.abs(px-cx)<35&&e.x>0&&e.x<W-e.w){e.swoop=true;e.home=home;const T=.8,d=Math.max(8,P.y+P.h-e.h-e.y);e.vy=2*d/T;e.pull=-e.vy/T;e.sx=(px-cx)/T*.8;beep(600,.3,'triangle',200)}}}
  else if(e.type==='bomber'){e.x+=e.vx*dt;if(e.x<0)e.vx=Math.abs(e.vx);if(e.x>W-e.w)e.vx=-Math.abs(e.vx);
   if(e.cool<=0){e.cool=Math.max(.8,2-wave*.08);beams.push({x:Math.round(e.x)+6,y:e.y+e.h,w:1,h:5,vy:42*fast});beep(1200,.2,'sawtooth',200,.03)}}
- else if(e.type==='spider'){if(under&&stealStep(e,dt))return;const low=GY-e.h-1,tgt=e.down?low:9;
-  const free=slide(e,'y',Math.max(-14,Math.min(20*fast,(tgt-e.y)*3))*dt);
-  if((Math.abs(e.y-tgt)<1||(e.down&&!free))&&e.cool<=0){e.down=!e.down;e.cool=e.down?1:2}
-  if(!e.down&&e.y<12)e.x+=to*9*dt;
-  e.wt=(e.wt??2.5)-dt;if(e.wt<=0&&!e.down&&e.y<14){e.wt=5.5;if(foes.filter(f=>f.type==='web').length<3)spawnWeb(e)}}
+ else if(e.type==='spider'){
+  e.wt=(e.wt??2.5)-dt;
+  if(e.gnd){const onF=e.vy>=0&&standing(e);
+   if(onF){e.vx=Math.abs(px-cx)>3?to*16*fast:0;if(e.cool<=0&&Math.abs(px-cx)<40){e.vy=-48;e.vx=to*42;e.cool=2}}
+   if(!slide(e,'x',e.vx*dt)&&onF)e.vy=-62;
+   e.vy+=150*dt;if(!slide(e,'y',e.vy*dt))e.vy=0;
+   if(e.wt<=0&&standing(e)&&Math.abs(px-cx)<60){e.wt=6;if(foes.filter(f=>f.type==='web').length<3)spawnWeb({x:e.x,y:e.y+e.h-12,w:e.w,h:0})}
+   return}
+  if(e.wt<=0&&!e.carry&&e.y<14){e.wt=5.5;if(foes.filter(f=>f.type==='web').length<3)spawnWeb(e)}
+  if(stealStep(e,dt))return;
+  slide(e,'y',Math.max(-14,Math.min(20*fast,(9-e.y)*3))*dt);e.x=Math.max(0,Math.min(W-e.w,e.x+Math.max(-9,Math.min(9,(px-cx)*1.5))*dt))}
  else{ // walker and tripod: squares hold them up for a moment before they leap
   const onFloor=e.vy>=0&&standing(e),off=e.x<0||e.x>W-e.w,sp=(e.type==='walker'?11:7)*fast;
   if(onFloor){e.vx=(e.x<0?1:e.x>W-e.w?-1:to)*sp;
    if(e.type==='web'&&!off&&e.cool<=0){e.vy=-64;e.vx=Math.max(-40,Math.min(40,(px-cx)/.85));e.cool=2.2;beep(120,.25,'triangle',300)}}
   if(!slide(e,'x',e.vx*dt)&&onFloor){e.stuck=(e.stuck||0)+dt;
    if(e.stuck>1.4){e.stuck=0;e.vy=-68;e.vx=Math.sign(e.vx)*Math.max(sp,22)}}
-  if(e.type==='walker'&&onFloor&&e.cool<=0&&!(P.giant>0)&&blocks.some(b=>b.y+BH<GY&&e.x+e.w>b.x+1&&e.x<b.x+BW-1&&e.y>=b.y+BH-1.5&&P.x+P.w>b.x&&P.x<b.x+BW&&Math.abs(P.y+P.h-b.y)<=2)){e.vy=-70;e.cool=.4}
+  const stk=b=>b.y+BH<GY&&!b.fall&&!b.taken;
+  if(e.type==='walker'&&onFloor&&e.cool<=0&&!(P.giant>0)&&blocks.some(b=>{if(!stk(b))return false;const bY=botY(b,e.x,e.x+e.w),tY=topY(b,P.x,P.x+P.w);return bY!=null&&tY!=null&&e.y>=bY-1.5&&Math.abs(P.y+P.h-tY)<=2})){e.vy=-70;e.cool=.4}
   e.vy+=150*dt;if(!slide(e,'y',e.vy*dt))e.vy=0;
-  if(e.type==='walker'&&e.vy<0){const b=blocks.find(b=>b.y+BH<GY&&e.x+e.w>b.x+1&&e.x<b.x+BW-1&&e.y<b.y+BH&&e.y+e.h>b.y+BH);
-   if(b&&e.y-BH>=1){const on=P.x+P.w>b.x&&P.x<b.x+BW&&Math.abs(P.y+P.h-b.y)<=2;b.y=Math.floor(e.y-BH);if(on){P.y=b.y-P.h;P.vy=0}}}}}
+  if(e.type==='walker'&&e.vy<0){for(const b of blocks){if(!stk(b))continue;const bY=botY(b,e.x,e.x+e.w);if(bY==null||!(e.y<bY&&e.y+e.h>bY))continue;const ny=Math.floor(e.y-(bY-b.y));if(ny<1)continue;const tY=topY(b,P.x,P.x+P.w),on=tY!=null&&Math.abs(P.y+P.h-tY)<=2;b.y=ny;if(on){P.y=topY(b,P.x,P.x+P.w)-P.h;P.vy=0}break}}}}
 
 function update(dt){
  movePlayer(dt);
@@ -247,7 +257,8 @@ function update(dt){
  if(!queue.length&&!foes.some(e=>e.type!=='web'&&!e.ridden)){score+=wave*100;nextWave()}
  for(const e of foes)if(!e.ridden)moveFoe(e,dt);
  for(const s of shots){const n=3;for(let i=0;i<n&&!s.dead;i++){s.x+=s.vx*dt/n;s.y+=s.vy*dt/n;
-   {const q=blockAt(s);if(q){s.dead=true;burst(s.x+(s.vx>0?s.w:0),s.y+(s.vy>0?s.h:0),3);if(s.r)bite(q,s.x);break}}
+   {const q=blockAt({x:s.x,y:s.y,w:s.w,h:s.h,ig:1});if(q){s.dead=true;burst(s.x+(s.vx>0?s.w:0),s.y+(s.vy>0?s.h:0),3);if(s.r)bite(q,s.x);break}}
+   if(s.vy===0)for(const f of foes)if(f.type==='spider'&&!f.gnd&&over(s,{x:Math.round(f.x)+10,y:0,w:1,h:Math.max(1,f.y)}))cutThread(f);
    const e=foes.find(e=>e.hp>0&&!e.ridden&&over(s,e));
    if(e){s.dead=true;if(s.v&&e.lv===s.v)break;e.lv=s.v;e.hp--;e.flash=.08;burst(s.x,s.y,4);beep(150,.06,'square',80);
     if(e.hp<=0)kill(e)}}
@@ -275,7 +286,7 @@ function draw(){const BG=under?env.bg:'#000';rect(0,0,W,H,BG);if(under&&state!==
   if(time%1<.65)mid(matchMedia('(pointer:coarse)').matches?'TAP TO START':'PRESS SPACE TO START',61,'#b5e61d');
   if(best)text('BEST '+best,1,1,'#8a8a8a');return}
  ground();
- for(const e of foes){if(e.type==='spider')rect(Math.round(e.x)+10,0,1,Math.max(0,Math.round(e.y)),'#fff');
+ for(const e of foes){if(e.type==='spider'&&!e.gnd)rect(Math.round(e.x)+10,0,1,Math.max(0,Math.round(e.y)),'#fff');
   spr(e.a,e.x,e.y,false,e.flash>0?'#ed1c24':null)}
  if(state!=='over'&&(P.inv<=0||(time*12|0)%2)){if(P.giant>0){if(P.blue>0)sprK(ART.heroB,P.x-3,P.y,3);else sprK(ART.hero,P.x,P.y,3)}else{if(P.blue>0)spr(ART.heroB,P.x-1,P.y);else spr(ART.hero,P.x,P.y)}}
  if(P.trap>0&&state!=='over')spr(ART.tripod,P.x-5.5,P.y-3,false,'#8a8a8a');
@@ -287,8 +298,8 @@ function draw(){const BG=under?env.bg:'#000';rect(0,0,W,H,BG);if(under&&state!==
  for(const b of bits)rect(b.x,b.y,1,1,b.c);
  rect(1,61,5*P.lives+1,7,BG);rect(40,61,40,7,BG);rect(W-25,61,25,7,BG);
  for(let i=0;i<P.lives;i++){rect(2+i*5,62,1,2,'#b5e61d');rect(4+i*5,62,1,2,'#b5e61d');rect(2+i*5,64,3,2,'#fff')}
- const s=String(score).padStart(6,'0');text(s,W-24,62);mid('LEVEL '+wave,62,'#8a8a8a');
- if(state==='play'&&waveT>0){mid('LEVEL '+wave,24);if(under)mid('UNDERGROUND',32,env.gc)}
+ const s=String(score).padStart(6,'0');text(s,W-24,62);mid('ROUND '+wave,62,'#8a8a8a');
+ if(state==='play'&&waveT>0){mid('ROUND '+wave,24);if(under)mid('UNDERGROUND',32,env.gc)}
  if(state==='pause'){mid('PAUSED',20);mid('SPACE TO RESUME',28,'#8a8a8a')}
  if(state==='win'){mid('YOU WIN',12,'#b5e61d');mid('YOU ESCAPED',20);mid('SCORE '+score,30);mid(score>=best?'NEW BEST':'BEST '+best,37,'#b5e61d');if(wait<=0)mid('SPACE OR TAP TO PLAY AGAIN',46,'#8a8a8a')}
  if(state==='over'){mid('GAME OVER',16,'#ed1c24');mid('SCORE '+score,26);mid(score&&score>=best?'NEW BEST':'BEST '+best,33,'#b5e61d');if(wait<=0)mid('SPACE OR TAP TO RETRY',42,'#8a8a8a')}}
@@ -297,7 +308,7 @@ let last=0;
 function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;
  if(state!=='pause'){time+=dt;wait-=dt;
   if(state==='play'){update(dt);for(const k in tap)delete tap[k]}
-  if(under&&state==='play'){dripT-=dt;if(dripT<=0){dripT=(1.2+Math.random()*2.5)/env.rate;const x=4+(Math.random()*(W-8)|0);drips.push({x,y:CL[x]+1})}for(const d of drips){d.y+=45*dt;if(d.y>=Math.min(gh[d.x],waterY)-1){d.d=1;waterY=Math.max(17,waterY-.45);beep(1700+Math.random()*600,.35,'sine',900,.02)}}drips=drips.filter(d=>!d.d)}
+  if(under&&state==='play'){dripT-=dt;if(dripT<=0){dripT=(1.2+Math.random()*2.5)/env.rate;const x=4+(Math.random()*(W-8)|0);drips.push({x,y:CL[x]+1})}for(const d of drips){d.y+=45*dt;if(d.y>=Math.min(gh[d.x],waterY)-1){d.d=1;beep(1700+Math.random()*600,.35,'sine',900,.02)}}drips=drips.filter(d=>!d.d)}
   if(bits){for(const b of bits){b.t-=dt;b.vy+=90*dt;b.x+=b.vx*dt;b.y+=b.vy*dt}bits=bits.filter(b=>b.t>0&&b.y<GY)}}
  draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
