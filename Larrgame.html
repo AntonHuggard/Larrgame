@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Larrgame</title>
-<meta name="claude:search" content="Larrgame is a black and white pixel art arcade shooter. You run and jump as a small two-eared creature, shooting sideways and upwards at horned flyers, a laser bomber, a red-eyed spider, walkers and spider webs. Destructible squares give cover, friendly bombers drop blue and green power-ups, and an 8-bit ragtime tune plays. Keyboard and touch controls.">
+<meta name="claude:search" content="Larrgame is a black and white pixel art arcade shooter. You run and jump as a small two-eared creature, shooting sideways and upwards at horned flyers, a laser bomber, a red-eyed spider, walkers and spider webs. Destructible squares give cover, you can ride evil bombers, friendly bombers drop blue and green power-ups, and an 8-bit ragtime tune plays. Keyboard and touch controls.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* one-screen arcade cabinet: screen, then controls. Single dark look, taken from the drawing. */
@@ -20,11 +20,11 @@ button.on,button:focus-visible{background:#333}
 </style>
 <main>
 <canvas id="c" width="120" height="68" aria-label="Larrgame play area"></canvas>
-<p id="keys"><b>← →</b> move &nbsp; <b>Space</b> or <b>↑</b> jump &nbsp; <b>Z</b> shoot sideways &nbsp; <b>X</b> shoot up &nbsp; <b>P</b> pause &nbsp; <b>N</b> music &nbsp; <b>M</b> all sound</p>
+<p id="keys"><b>← →</b> move &nbsp; <b>Space</b> or <b>↑</b> jump &nbsp; <b>Z</b> shoot sideways &nbsp; <b>X</b> shoot up &nbsp; <b>P</b> pause &nbsp; <b>Land on a bomber</b> to ride it (arrows steer, fire shoots down) &nbsp; <b>N</b> music &nbsp; <b>M</b> all sound</p>
 <div id="pad">
  <div><button data-k="left" aria-label="Move left">◀</button><button data-k="right" aria-label="Move right">▶</button></div>
  <div><button id="mus" aria-label="Music on or off">♪</button></div>
- <div><button data-k="up">▲ fire</button><button data-k="side">fire</button><button data-k="jump">jump</button></div>
+ <div><button data-k="up">▲ fire</button><button data-k="side">fire</button><button data-k="jump">jump</button><button data-k="down" aria-label="Down, while riding">▼</button></div>
 </div>
 </main>
 <script>
@@ -69,7 +69,7 @@ setInterval(()=>{if(!ac||ac.state!=='running')return;if(mute||!music||state==='p
 
 /* input */
 const K={},tap={};
-const MAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',KeyZ:'side',KeyJ:'side',KeyX:'up',KeyK:'up',ArrowUp:'jump'};
+const MAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',KeyZ:'side',ArrowDown:'down',KeyS:'down',KeyJ:'side',KeyX:'up',KeyK:'up',ArrowUp:'jump'};
 function press(k){if(!K[k])tap[k]=true;K[k]=true}
 function wake(){try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
 function go(){wake();if(state==='title'||(state==='over'&&wait<=0))start();else if(state==='pause')state='play'}
@@ -117,7 +117,7 @@ let rays=[],goods=[],goodT=10,vol=0;
 let state='title',P,shots,foes,beams,bits,queue,wave,score,best=0,spawnT,waveT,wait=0,time=0;
 try{best=+localStorage.getItem('larr-best')||0}catch(e){}
 function start(){state='play';blocks=makeBlocks();song.i=0;P={x:56,y:GY-8,w:8,h:8,vy:0,dir:1,lives:3,inv:1.5,cs:0,cu:0,trap:0,pow:null,pt:0,ghost:false,ground:true};gh=Array(W).fill(GY);
- shots=[];foes=[];beams=[];bits=[];rays=[];goods=[];goodT=10+Math.random()*8;wave=0;score=0;nextWave()}
+ shots=[];foes=[];beams=[];bits=[];rays=[];goods=[];goodT=28+Math.random()*14;wave=0;score=0;nextWave()}
 function nextWave(){wave++;foes=foes.filter(e=>e.type!=='web');
  const sets=[['walker','walker','horned'],['horned','horned','walker','spider'],['bomber','walker','walker'],['spider','horned','spider','walker'],['bomber','spider','horned','walker','spider']];
  queue=wave<=5?sets[wave-1].slice():[...Array(Math.min(4+Math.floor(wave/2),12))].map(()=>['walker','horned','spider','bomber'][Math.random()*4|0]);
@@ -130,8 +130,15 @@ function spawn(type){const a=ART[type],w=a[0].length,h=a.length,side=P.x<W/2?1:-
  if(type==='spider'){e.x=Math.max(2,Math.min(W-w-2,P.x-7+(Math.random()*30-15)));e.y=-h}
  foes.push(e)}
 function spawnWeb(sp){foes.push({type:'web',a:ART.tripod,w:19,h:12,hp:HP.web,t:0,flash:0,walks:true,vx:0,vy:0,x:sp.x+sp.w/2-9.5,y:sp.y+sp.h,cool:1.2});beep(300,.3,'triangle',100,.04)}
+function dismount(){if(P.ride){P.ride.ridden=false;P.ride=null}}
+function rideStep(dt){const r=P.ride;P.cs-=dt;P.cu-=dt;P.inv-=dt;P.trap=0;
+ const dx=((K.right?1:0)-(K.left?1:0))*32,dy=((K.down?1:0)-(K.jump?1:0))*26;
+ if(dx)slide(r,'x',dx*dt);if(dy)slide(r,'y',dy*dt);
+ r.x=Math.max(0,Math.min(W-r.w,r.x));r.y=Math.max(P.h+1,r.y);
+ P.x=r.x+r.w/2-P.w/2;P.y=r.y-P.h;P.vy=0;P.ground=true;if(dx)P.dir=Math.sign(dx);
+ if((K.side||tap.side||K.up||tap.up)&&P.cs<=0){P.cs=.22;shots.push({x:Math.round(r.x+r.w/2),y:r.y+r.h+1,w:1,h:4,vx:0,vy:85});beep(700,.08,'square',250,.025)}}
 function kill(e){if(e.k)return;e.k=1;e.hp=0;score+=PTS[e.type];burst(e.x+e.w/2,e.y+e.h/2,28);beep(300,.25,'sawtooth',40,.08)}
-function setPower(p){const was=P.pow;
+function setPower(p){const was=P.pow;dismount();
  if(was==='green'&&p!=='green'){P.x+=8;P.y+=16;P.w=P.h=8;P.ghost=false;P.x=Math.min(P.x,W-8);while(blockAt(P)&&P.y>0)P.y--}
  if(p==='green'&&was!=='green'){P.x=Math.max(0,Math.min(W-24,P.x-8));P.y=Math.max(0,P.y-16);P.w=P.h=24;P.ghost=true;P.trap=0}
  P.pow=p;if(p){P.pt=7;beep(500,.4,'square',1200,.06)}else beep(600,.3,'square',150,.05)}
@@ -144,7 +151,7 @@ function outline(a,x,y,c){x=Math.round(x);y=Math.round(y);const h=a.length,w=a[0
  for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++)if(!f(i,j)){let n=false;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)if(f(i+u,j+v))n=true;if(n)rect(x+i,y+j,1,1,c)}}
 function sprK(a,x,y,k){x=Math.round(x);y=Math.round(y);for(let j=0;j<a.length;j++)for(let i=0;i<a[0].length;i++){const c=a[j][i];if(c!=='.'){g.fillStyle=COL[c];g.fillRect(x+i*k,y+j*k,k,k)}}}
 function burst(x,y,n,c='#fff'){for(let i=0;i<n;i++)bits.push({x,y,vx:(Math.random()-.5)*40,vy:-Math.random()*35,t:.3+Math.random()*.5,c})}
-function hurt(){if(P.inv>0||P.pow==='green')return;P.lives--;P.inv=2;burst(P.x+4,P.y+4,18);beep(220,.4,'sawtooth',50,.1);
+function hurt(){if(P.inv>0||P.pow==='green')return;dismount();P.lives--;P.inv=2;burst(P.x+4,P.y+4,18);beep(220,.4,'sawtooth',50,.1);
  if(P.lives<=0){state='over';wait=1;if(score>best){best=score;try{localStorage.setItem('larr-best',best)}catch(e){}}}}
 function touching(a,A,ax,b,B,bx){ // pixel-exact contact
  const x0=Math.max(ax,bx),x1=Math.min(ax+A[0].length,bx+B[0].length),ay=Math.round(a.y),by=Math.round(b.y);
@@ -152,6 +159,7 @@ function touching(a,A,ax,b,B,bx){ // pixel-exact contact
  return false}
 
 function movePlayer(dt){
+ if(P.ride){rideStep(dt);return}
  P.trap-=dt;const dx=((K.right?1:0)-(K.left?1:0))*34*(P.trap>0?.35:1);if(dx)P.dir=Math.sign(dx);
  if(dx){slide(P,'x',dx*dt);P.x=Math.max(0,Math.min(W-P.w,P.x))}
  if(tap.jump&&P.ground){P.vy=-66*(P.trap>0?.6:1)*(P.pow==='blue'?1.414:1);beep(180,.12,'square',420,.03)}
@@ -182,32 +190,37 @@ function moveFoe(e,dt){e.t+=dt;e.flash-=dt;e.cool-=dt;const cx=e.x+e.w/2,px=P.x+
    if(e.type==='web'&&!off&&e.cool<=0){e.vy=-64;e.vx=Math.max(-40,Math.min(40,(px-cx)/.85));e.cool=2.2;beep(120,.25,'triangle',300)}}
   if(!slide(e,'x',e.vx*dt)&&onFloor){e.stuck=(e.stuck||0)+dt;
    if(e.stuck>1.4){e.stuck=0;e.vy=-68;e.vx=Math.sign(e.vx)*Math.max(sp,22)}}
-  e.vy+=150*dt;if(!slide(e,'y',e.vy*dt))e.vy=0}}
+  if(e.type==='walker'&&onFloor&&e.cool<=0&&P.pow!=='green'&&blocks.some(b=>b.y+BH<GY&&e.x+e.w>b.x+1&&e.x<b.x+BW-1&&e.y>=b.y+BH-1.5&&P.x+P.w>b.x&&P.x<b.x+BW&&Math.abs(P.y+P.h-b.y)<=2)){e.vy=-70;e.cool=.4}
+  e.vy+=150*dt;if(!slide(e,'y',e.vy*dt))e.vy=0;
+  if(e.type==='walker'&&e.vy<0){const b=blocks.find(b=>b.y+BH<GY&&e.x+e.w>b.x+1&&e.x<b.x+BW-1&&e.y<b.y+BH&&e.y+e.h>b.y+BH);
+   if(b&&e.y-BH>=1){const on=P.x+P.w>b.x&&P.x<b.x+BW&&Math.abs(P.y+P.h-b.y)<=2;b.y=Math.floor(e.y-BH);if(on){P.y=b.y-P.h;P.vy=0}}}}}
 
 function update(dt){
  movePlayer(dt);
+ if(!P.ride&&P.pow!=='green'&&P.vy>0)for(const e of foes)if(e.type==='bomber'&&!e.ridden){const fb=P.y+P.h;if(P.x+P.w>e.x+2&&P.x<e.x+e.w-2&&fb>=e.y-1&&fb<=e.y+5){P.ride=e;e.ridden=true;P.y=e.y-P.h;P.vy=0;P.trap=0;beep(400,.1,'square',700,.04);break}}
  waveT-=dt;spawnT-=dt;
  if(queue.length&&spawnT<=0&&foes.filter(e=>e.type!=='web').length<2+Math.min(3,wave/2|0)){spawn(queue.shift());spawnT=Math.max(.8,2.4-wave*.15)}
  if(!queue.length&&!foes.some(e=>e.type!=='web')){score+=wave*100;nextWave()}
- for(const e of foes)moveFoe(e,dt);
+ for(const e of foes)if(!e.ridden)moveFoe(e,dt);
  for(const s of shots){const n=3;for(let i=0;i<n&&!s.dead;i++){s.x+=s.vx*dt/n;s.y+=s.vy*dt/n;
    if(blockAt(s)){s.dead=true;burst(s.x+(s.vx>0?s.w:0),s.y,3);break}
-   const e=foes.find(e=>e.hp>0&&over(s,e));
+   const e=foes.find(e=>e.hp>0&&!e.ridden&&over(s,e));
    if(e){s.dead=true;if(s.v&&e.lv===s.v)break;e.lv=s.v;e.hp--;e.flash=.08;burst(s.x,s.y,4);beep(150,.06,'square',80);
     if(e.hp<=0)kill(e)}}
-  if(s.x<-5||s.x>W+5||s.y<-5)s.dead=true}
+  if(s.x<-5||s.x>W+5||s.y<-5||(s.vy>0&&s.y+s.h>=floorY({x:s.x,w:1})))s.dead=true}
  const hb=P.pow==='green'?P:{x:P.x+1,y:P.y+1,w:6,h:7};
  for(const b of beams){b.y+=b.vy*dt;const sq=blockAt(b);
   if(sq){b.dead=true;burst(b.x,b.y+b.h-1,b.g?3:9);if(!b.g)bite(sq,b.x);continue}
   {const f=floorY({x:b.x,w:1});if(b.y+b.h>=f){b.dead=true;burst(b.x,f-1,b.g?3:9);if(!b.g){crater(b.x);beep(110,.18,'sawtooth',40,.06)}continue}}
   if(over(b,hb)){b.dead=true;if(b.g)setPower(b.g==='b'?'blue':'green');else hurt()}}
  for(const r of rays)r.t-=dt;rays=rays.filter(r=>r.t>0);
- goodT-=dt;if(goodT<=0&&!goods.length){const l=Math.random()<.5;goods.push({x:l?-14:W+1,vx:l?16:-16,cool:1});goodT=16+Math.random()*14}
+ goodT-=dt;if(goodT<=0&&!goods.length){const l=Math.random()<.5;goods.push({x:l?-14:W+1,vx:l?16:-16,cool:1});goodT=45+Math.random()*30}
  for(const q of goods){q.x+=q.vx*dt;q.cool-=dt;if(q.cool<=0&&q.x>2&&q.x<W-15){q.cool=1+Math.random()*.6;beams.push({x:Math.round(q.x)+6,y:15,w:1,h:5,vy:40,g:Math.random()<.5?'b':'g'})}}
  goods=goods.filter(q=>q.x>-16&&q.x<W+2);
  if(P.pow==='green')blocks=blocks.filter(b=>{const hit=over(P,{x:b.x,y:b.y,w:BW,h:BH});if(hit){burst(b.x+5,b.y+4,20);beep(100,.2,'sawtooth',40,.08)}return !hit});
  foes=foes.filter(e=>e.hp>0);
- for(const e of foes)if(P.pow==='green'?(over(P,e)&&(kill(e),false)):touching(P,ART.hero,Math.round(P.x),e,e.a,Math.round(e.x))){if(e.type==='web'){e.hp=0;P.trap=2.6;burst(P.x+4,P.y+4,6,'#8a8a8a');beep(200,.25,'triangle',70,.06)}else hurt()}
+ if(P.ride){const r=P.ride;for(const e of foes){if(e===r)continue;if(touching(r,r.a,Math.round(r.x),e,e.a,Math.round(e.x))||touching(P,ART.hero,Math.round(P.x),e,e.a,Math.round(e.x))){kill(r);dismount();P.inv=Math.max(P.inv,.8);break}}}
+ for(const e of foes)if(e.ridden)continue;else if(P.pow==='green'?(over(P,e)&&(kill(e),false)):touching(P,ART.hero,Math.round(P.x),e,e.a,Math.round(e.x))){if(e.type==='web'){e.hp=0;P.trap=2.6;burst(P.x+4,P.y+4,6,'#8a8a8a');beep(200,.25,'triangle',70,.06)}else hurt()}
  shots=shots.filter(s=>!s.dead);beams=beams.filter(b=>!b.dead)}
 
 function draw(){rect(0,0,W,H,'#000');
