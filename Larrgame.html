@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Larrgame</title>
-<meta name="claude:search" content="Larrgame is a black and white pixel art arcade shooter. You run and jump as a small two-eared creature, shooting sideways and upwards at horned flyers, a laser bomber, a red-eyed spider, walkers and tripods. Keyboard and touch controls.">
+<meta name="claude:search" content="Larrgame is a black and white pixel art arcade shooter. You run and jump as a small two-eared creature, shooting sideways and upwards at horned flyers, a laser bomber, a red-eyed spider, walkers and tripods. Destructible squares give cover, and an 8-bit ragtime tune plays. Keyboard and touch controls.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* one-screen arcade cabinet: screen, then controls. Single dark look, taken from the drawing. */
@@ -20,15 +20,16 @@ button.on,button:focus-visible{background:#333}
 </style>
 <main>
 <canvas id="c" width="120" height="68" aria-label="Larrgame play area"></canvas>
-<p id="keys"><b>← →</b> move &nbsp; <b>Space</b> jump &nbsp; <b>Z</b> shoot sideways &nbsp; <b>X</b> or <b>↑</b> shoot up &nbsp; <b>P</b> pause &nbsp; <b>M</b> sound</p>
+<p id="keys"><b>← →</b> move &nbsp; <b>Space</b> jump &nbsp; <b>Z</b> shoot sideways &nbsp; <b>X</b> or <b>↑</b> shoot up &nbsp; <b>P</b> pause &nbsp; <b>N</b> music &nbsp; <b>M</b> all sound</p>
 <div id="pad">
  <div><button data-k="left" aria-label="Move left">◀</button><button data-k="right" aria-label="Move right">▶</button></div>
+ <div><button id="mus" aria-label="Music on or off">♪</button></div>
  <div><button data-k="up">▲ fire</button><button data-k="side">fire</button><button data-k="jump">jump</button></div>
 </div>
 </main>
 <script>
 const ART={"horned": ["#..........#", "##...##...##", "..#.####.#..", "...######...", "..#.####.#..", "..#..##..#..", "..########..", "..#.#..#.#..", "..#.#..#.#.."], "bomber": ["...#######...", "###.#####.###", "#.#..###..#.#", "..#########..", "......#......", "..#########..", "......#......", "..#########..", "...#######...", "....#####....", ".....###.....", "......#......"], "spider": [".####.....#......####.", ".....#....#.....#.....", "......#.######.#......", "...#...########...#...", "..#.#.#r######r#.#.#..", ".#...###r####r###...#.", "#.....##########.....#", "....##.#.#..#.#.##....", "...#...#......#...#...", ".......##....##......."], "hero": ["..#..#..", "..#..#..", ".######.", "##.##.##", "##.##.##", "########", ".#....#.", "##....##"], "walker": ["..#...#..", "..#####..", "....#....", "....#....", "...###...", "..#####..", ".##...##.", "###...###", "#########", "#.#####.#", "#.#####.#", "#.#####.#", "#.#.#.#.#", "#.#.#.#.#"], "tripod": [".........#.........", ".........#.........", ".........#.........", "........#.#........", "........#.#........", ".......#.#.#.......", ".......#.#.#.......", "......#.###.#......", ".....#...#...#.....", "....###..#..###....", "..##...#.#.#...##..", "##......###......##"]}, SC=["........................................................................#..................", "........................................................................#..................", "...............................#######..................................#..................", "............................###.#####.###...............................#..................", "............................#.#..###..#.#...............................#..................", "..............................#########.................................#..................", "..................................#.....................................#..................", "..............................#########.................................#..................", "..................................#.....................................#..................", "..............................#########........................####.....#......####........", "...#..........#................#######.............................#....#.....#............", "...##...##...##.................#####...............................#.######.#.............", ".....#.####.#....................###.............................#...########...#..........", "......######......................#.............................#.#.#r######r#.#.#.........", ".....#.####.#..................................................#...###r####r###...#........", ".....#..##..#.................................................#.....##########.....#.......", ".....########.....................r...............................##.#.#..#.#.##...........", ".....#.#..#.#.....................r..............................#...#......#...#..........", ".....#.#..#.#.....................r..................................##....##..............", "..................................r........................................................", "..................................r........................................................", "...........................................................................................", "...........................................................................................", "...........................................................................................", "....................##.....###...####...####....###....###...###.##..####..................", "....................##....##.##..##.##..##.##..##..#..##.##..######..##....................", "....................##....#####..#####..#####..##.....#####..##.#.#..###...................", "....................####..##.##..##.#...##.#...##.##..##.##..##...#..##....................", "....................####..##.##..##.##..##.##..##..#..##.##..##...#..##....................", "....................####..##.##..##.##..##.##..#####..##.##..##...#..####..................", "....................####..##.##..##.##..##.##...####..##.##..##...#..####..................", "...........................................................................................", "...........................................................................................", "...........................................................................................", "......g..g.................................................................................", "......g..g.................................................................................", "......g..g............................#................#...#...............................", "......g..g.............................................#####...............................", "...........................................#.............#......................#..........", ".........................................................#......................#..........", "...............................#.......#................###.....................#..........", "..................................#..r.................#####...................#.#.........", "......#..#...........................r................##...##..................#.#.........", "......#..#...........................r.######........###...###................#.#.#........", ".....######.....................#....r.#....#........#########................#.#.#........", "....##.##.##.....gggg.............#..r.#....#........#.#####.#...............#.###.#.......", "....##.##.##.........................r.#....#........#.#####.#..............#...#...#......", "....########.......................#####....#........#.#####.#.............###..#..###.....", ".....#....#........................#........#........#.#.#.#.#...........##...#.#.#...##...", "....##....##.......................#........#........#.#.#.#.#.........##......###......##.", "...................................#........#..............................................", "####################################........###############################################"];
-const W=120,H=68,GY=57,BX=55;
+const W=120,H=68,GY=57,BW=10,BH=8;
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const COL={'#':'#fff',r:'#ed1c24',g:'#b5e61d'};
 function spr(a,x,y,flip,tint){x=Math.round(x);y=Math.round(y);const w=a[0].length;
@@ -42,6 +43,30 @@ const mid=(s,y,c)=>text(s,Math.round((W-s.length*4+1)/2),y,c);
 let ac,mute=false;
 function beep(f,d,type='square',end,v=.05){if(mute||!ac)return;const o=ac.createOscillator(),n=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(end)o.frequency.exponentialRampToValueAtTime(end,t+d);n.gain.setValueAtTime(v,t);n.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d)}
 
+/* music: an original two-strain rag. 8 sixteenths a bar; "-" holds, "." rests. */
+const A=['C|E5 G5 C6 E5 - G5 C6 .','C|D#5 E5 C6 - A5 G5 E5 .','F|F5 A5 C6 F5 - A5 C6 .','C|E5 - G5 E5 C5 - . G4'];
+const TUNE=[...A,'G|B4 D5 F5 B4 - D5 F5 .','C|C5 E5 G5 C5 - E5 G5 .','D|F#5 A5 D6 - C6 A5 F#5 A5','G|G5 - F5 - D5 - B4 G4',
+ ...A,'F|F5 G5 A5 C6 - A5 F5 .','C|E5 F#5 G5 C6 - G5 E5 .','G|D5 E5 F#5 A5 G5 F5 D5 B4','C|C5 - E5 G5 C6 - . .',
+ 'F|A5 - F5 A5 C6 A5 - F5','F|G#5 A5 - F5 C5 - . C5','c|E5 G5 A#5 E5 - G5 A#5 .','F|A5 - C6 - A5 F5 C5 .',
+ 'B|D5 F5 A#5 D6 - A#5 F5 .','F|C5 F5 A5 C6 - A5 F5 .','G|B4 D5 G5 B5 - A5 G5 F5','c|E5 - G5 - A#5 - C6 G5',
+ 'F|A5 - F5 A5 C6 A5 - F5','F|G#5 A5 - F5 C5 - . C5','c|E5 G5 A#5 E5 - G5 A#5 .','F|A5 - C6 - A5 F5 C5 .',
+ 'B|D6 - A#5 D6 C#6 D6 A#5 .','F|C6 - A5 F5 C5 F5 A5 C6','c|A#5 G5 E5 C5 D5 E5 G5 A#5','F|A5 - F5 - F4 - . G4'].map(b=>{const[c,m]=b.split('|');return{c,m:m.split(' ')}});
+//        root, fifth below, chord
+const CH={C:['C3','G2','E4 G4 C5'],F:['F2','C3','F4 A4 C5'],G:['G2','D3','F4 G4 B4'],D:['D3','A2','F#4 A4 C5'],c:['C3','G2','E4 A#4 C5'],B:['A#2','F2','F4 A#4 D5']};
+const hz=n=>{const m=n.match(/([A-G])(#?)(\d)/);return 440*2**(({C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[m[1]]+(m[2]?1:0))/12+(m[3]-4))};
+const STEP=.145,song={i:0,t:0};let music=true,noise;
+function note(f,t,d,type,v){const o=ac.createOscillator(),n=ac.createGain();o.type=type;o.frequency.value=f;n.gain.setValueAtTime(v,t);n.gain.setValueAtTime(v,t+d*.6);n.gain.linearRampToValueAtTime(0,t+d);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d)}
+function tick(t){if(!noise){noise=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length)}
+ const s=ac.createBufferSource(),n=ac.createGain();s.buffer=noise;n.gain.value=.012;s.connect(n).connect(ac.destination);s.start(t)}
+function step(t){const i=song.i%(TUNE.length*8),bar=TUNE[i/8|0],k=i%8,[root,fifth,chord]=CH[bar.c],m=bar.m[k];
+ if(m!=='-'&&m!=='.'){let len=1;while(bar.m[k+len]==='-')len++;note(hz(m),t,STEP*len*.95,'square',.022)}
+ if(k%4===0)note(hz(k?fifth:root),t,STEP*1.6,'triangle',.11);
+ if(k%4===2){for(const n of chord.split(' '))note(hz(n),t,STEP*.8,'square',.007);tick(t)}
+ song.i++}
+setInterval(()=>{if(!ac||ac.state!=='running')return;if(mute||!music||state==='pause'||document.hidden){song.t=0;return}
+ if(song.t<ac.currentTime)song.t=ac.currentTime+.05;
+ while(song.t<ac.currentTime+.15){step(song.t);song.t+=STEP}},30);
+
 /* input */
 const K={},tap={};
 const MAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',KeyW:'jump',KeyZ:'side',KeyJ:'side',KeyX:'up',KeyK:'up',ArrowUp:'up'};
@@ -49,27 +74,45 @@ function press(k){if(!K[k])tap[k]=true;K[k]=true}
 function wake(){try{ac=ac||new AudioContext();ac.resume()}catch(e){}}
 function go(){wake();if(state==='title'||(state==='over'&&wait<=0))start();else if(state==='pause')state='play'}
 addEventListener('keydown',e=>{wake();if(e.code==='KeyM'){mute=!mute;return}
+ if(e.code==='KeyN'){music=!music;return}
  if(e.code==='KeyP'||e.code==='Escape'){if(state==='play')state='pause';else if(state==='pause')state='play';return}
  if(e.code==='Enter'||e.code==='Space'){e.preventDefault();if(state!=='play'){go();return}}
  const k=MAP[e.code];if(k){e.preventDefault();if(!e.repeat)press(k)}});
 addEventListener('keyup',e=>{const k=MAP[e.code];if(k)K[k]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false;if(state==='play')state='pause'});
 cv.addEventListener('pointerdown',go);
-for(const b of document.querySelectorAll('#pad button')){const k=b.dataset.k;
+document.getElementById('mus').addEventListener('click',()=>{wake();music=!music});
+for(const b of document.querySelectorAll('#pad button[data-k]')){const k=b.dataset.k;
  b.addEventListener('pointerdown',e=>{e.preventDefault();wake();b.classList.add('on');if(state!=='play'){go();return}press(k)});
  for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>{b.classList.remove('on');K[k]=false});
  b.addEventListener('contextmenu',e=>e.preventDefault())}
 
-/* world */
-const solids=[{x:BX,y:GY-4,w:5,h:4},{x:BX+4,y:GY-8,w:6,h:8}];
+/* world: destructible squares. Each is a 10x8 mask; the outline is redrawn from what is left. */
+let blocks=[];
+const makeBlocks=()=>[[31,GY-BH],[79,GY-BH],[12,35],[55,35],[98,35]].map(([x,y])=>({x,y,m:Array.from({length:BH},()=>Array(BW).fill(true))}));
+const cell=(b,i,j)=>i>=0&&i<BW&&j>=0&&(j<BH?b.m[j][i]:b.y+BH===GY&&b.m[BH-1][i]);
+function blockAt(r){const x0=Math.floor(r.x+.01),x1=Math.ceil(r.x+r.w-.01),y0=Math.floor(r.y+.01),y1=Math.ceil(r.y+r.h-.01);
+ return blocks.find(b=>{if(r.walks&&b.y+BH<GY)return false;for(let y=Math.max(y0,b.y);y<Math.min(y1,b.y+BH);y++)for(let x=Math.max(x0,b.x);x<Math.min(x1,b.x+BW);x++)if(b.m[y-b.y][x-b.x])return true;return false})}
+// move one axis in small steps; returns false if a square (or the floor) stopped it
+function slide(o,axis,d){const n=Math.ceil(Math.abs(d)/.5)||1;for(let i=0;i<n;i++){const was=o[axis];o[axis]+=d/n;
+  if(blockAt(o)){o[axis]=d>0?Math.max(was,Math.floor(o[axis]+(axis==='x'?o.w:o.h))-(axis==='x'?o.w:o.h)):was;if(blockAt(o))o[axis]=was;return false}
+  if(axis==='y'&&o.y+o.h>GY){o.y=GY-o.h;return false}}return true}
+const standing=o=>o.y+o.h>=GY-.05||!!blockAt({walks:o.walks,x:o.x,y:o.y+o.h,w:o.w,h:.5});
+// a laser bites a quarter out of a square, top first
+function bite(b,x){let half=x<b.x+BW/2?0:1;const has=h=>b.m.some(r=>r.slice(h*5,h*5+5).some(Boolean));if(!has(half))half=1-half;
+ const top=b.m.findIndex(r=>r.slice(half*5,half*5+5).some(Boolean));
+ for(let j=top;j<Math.min(BH,top+4);j++)for(let i=half*5;i<half*5+5;i++)if(b.m[j][i]){b.m[j][i]=false;if(Math.random()<.35)burst(b.x+i,b.y+j,1)}
+ beep(160,.25,'sawtooth',35,.07);blocks=blocks.filter(o=>o.m.some(r=>r.some(Boolean)))}
 const over=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function ground(){
- rect(0,GY,BX,1,'#fff');rect(BX+10,GY,W-BX-10,1,'#fff');
- rect(BX,GY-4,1,5,'#fff');rect(BX,GY-4,5,1,'#fff');rect(BX+4,GY-8,1,5,'#fff');rect(BX+4,GY-8,6,1,'#fff');rect(BX+9,GY-8,1,9,'#fff')}
+ rect(0,GY,W,1,'#fff');
+ for(const b of blocks)for(let j=0;j<=BH;j++)for(let i=0;i<BW;i++){const onG=b.y+BH===GY;if(j===BH&&!onG)continue;if(!cell(b,i,j))continue;
+  let edge=false;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)if(!cell(b,i+u,j+v))edge=true;
+  if(edge)rect(b.x+i,b.y+j,1,1,'#fff');else if(j===BH)rect(b.x+i,GY,1,1,'#000')}}
 
 let state='title',P,shots,foes,beams,bits,queue,wave,score,best=0,spawnT,waveT,wait=0,time=0;
 try{best=+localStorage.getItem('larr-best')||0}catch(e){}
-function start(){state='play';P={x:20,y:GY-8,w:8,h:8,vy:0,dir:1,lives:3,inv:1.5,cs:0,cu:0,ground:true};
+function start(){state='play';blocks=makeBlocks();song.i=0;P={x:56,y:GY-8,w:8,h:8,vy:0,dir:1,lives:3,inv:1.5,cs:0,cu:0,ground:true};
  shots=[];foes=[];beams=[];bits=[];wave=0;score=0;nextWave()}
 function nextWave(){wave++;
  const sets=[['walker','walker','horned'],['horned','horned','walker','spider'],['bomber','walker','walker'],['tripod','horned','spider','tripod'],['bomber','spider','horned','walker','tripod']];
@@ -77,7 +120,7 @@ function nextWave(){wave++;
  spawnT=1.4;waveT=1.8;if(wave>1&&wave%3===1&&P.lives<5){P.lives++;beep(500,.4,'square',1000)}}
 const HP={horned:2,walker:4,spider:3,tripod:5,bomber:8},PTS={horned:100,walker:150,spider:200,tripod:250,bomber:500};
 function spawn(type){const a=ART[type],w=a[0].length,h=a.length,side=P.x<W/2?1:-1;
- const e={type,a,w,h,hp:HP[type],t:0,flash:0,vx:0,vy:0,x:side>0?W:-w,y:GY-h,cool:1.5};
+ const e={type,a,w,h,hp:HP[type],t:0,flash:0,walks:type==='walker'||type==='tripod',vx:0,vy:0,x:side>0?W:-w,y:GY-h,cool:1.5};
  if(type==='horned'){e.y=10+Math.random()*10;e.vx=-side*(14+wave)}
  if(type==='bomber'){e.y=7;e.vx=-side*11}
  if(type==='spider'){e.x=Math.max(2,Math.min(W-w-2,P.x-7+(Math.random()*30-15)));e.y=-h}
@@ -92,36 +135,32 @@ function touching(a,A,ax,b,B,bx){ // pixel-exact contact
 
 function movePlayer(dt){
  const dx=((K.right?1:0)-(K.left?1:0))*34;if(dx)P.dir=Math.sign(dx);
- P.x=Math.max(0,Math.min(W-P.w,P.x+dx*dt));
- for(const s of solids)if(over(P,s))P.x=dx>0?s.x-P.w:s.x+s.w;
- if(tap.jump&&P.ground){P.vy=-62;beep(180,.12,'square',420,.03)}
- P.vy+=150*dt;P.y+=P.vy*dt;P.ground=false;
- if(P.y+P.h>=GY){P.y=GY-P.h;P.vy=0;P.ground=true}
- for(const s of solids)if(over(P,s)){if(P.vy>0){P.y=s.y-P.h;P.ground=true}else P.y=s.y+s.h;P.vy=0}
+ if(dx){slide(P,'x',dx*dt);P.x=Math.max(0,Math.min(W-P.w,P.x))}
+ if(tap.jump&&P.ground){P.vy=-66;beep(180,.12,'square',420,.03)}
+ P.vy+=150*dt;if(!slide(P,'y',P.vy*dt))P.vy=0;P.ground=P.vy>=0&&standing(P);
  P.cs-=dt;P.cu-=dt;P.inv-=dt;
  if((K.side||tap.side)&&P.cs<=0){P.cs=.24;shots.push({x:P.dir>0?P.x+8:P.x-4,y:Math.round(P.y)+4,w:4,h:1,vx:P.dir*85,vy:0});beep(700,.08,'square',250,.025)}
  if((K.up||tap.up)&&P.cu<=0){P.cu=.3;for(const o of [2,5])shots.push({x:Math.round(P.x)+o,y:P.y-4,w:1,h:4,vx:0,vy:-85});beep(900,.08,'square',350,.025)}}
 
 function moveFoe(e,dt){e.t+=dt;e.flash-=dt;e.cool-=dt;const cx=e.x+e.w/2,px=P.x+4,to=Math.sign(px-cx)||1,fast=1+Math.min(wave,12)*.05;
  if(e.type==='horned'){
-  if(e.swoop){e.x+=e.sx*dt;e.vy+=e.pull*dt;e.y+=e.vy*dt;if(e.vy<0&&e.y<=e.home){e.swoop=false;e.cool=2.5}}
-  else{e.x+=e.vx*dt;e.y+=Math.sin(e.t*4)*8*dt;if(e.x<0)e.vx=Math.abs(e.vx);if(e.x>W-e.w)e.vx=-Math.abs(e.vx);
-   if(e.cool<=0&&Math.abs(px-cx)<35){e.swoop=true;e.home=e.y;const T=.8,d=Math.max(8,GY-e.h-e.y);e.vy=2*d/T;e.pull=-e.vy/T;e.sx=(px-cx)/T*.8;beep(600,.3,'triangle',200)}}}
+  if(e.swoop){e.vy+=e.pull*dt;const free=slide(e,'x',e.sx*dt)&&slide(e,'y',e.vy*dt);if(!free||(e.vy<0&&e.y<=e.home)){e.swoop=false;e.cool=2.5}}
+  else{if(!slide(e,'x',e.vx*dt))e.vx=-e.vx;if(e.x<0)e.vx=Math.abs(e.vx);if(e.x>W-e.w)e.vx=-Math.abs(e.vx);
+   const home=e.home??e.y;slide(e,'y',(Math.sin(e.t*4)*8+(e.y>home+2?-22:0))*dt);
+   if(e.cool<=0&&Math.abs(px-cx)<35&&e.x>0&&e.x<W-e.w){e.swoop=true;e.home=home;const T=.8,d=Math.max(8,P.y+P.h-e.h-e.y);e.vy=2*d/T;e.pull=-e.vy/T;e.sx=(px-cx)/T*.8;beep(600,.3,'triangle',200)}}}
  else if(e.type==='bomber'){e.x+=e.vx*dt;if(e.x<0)e.vx=Math.abs(e.vx);if(e.x>W-e.w)e.vx=-Math.abs(e.vx);
   if(e.cool<=0){e.cool=Math.max(.8,2-wave*.08);beams.push({x:Math.round(e.x)+6,y:e.y+e.h,w:1,h:5,vy:42*fast});beep(1200,.2,'sawtooth',200,.03)}}
- else if(e.type==='spider'){const low=GY-e.h-1,tgt=e.down?low:9;e.y+=Math.max(-14,Math.min(20*fast,(tgt-e.y)*3))*dt;
-  if(Math.abs(e.y-tgt)<1&&e.cool<=0){e.down=!e.down;e.cool=e.down?1:2}
-  if(!e.down)e.x+=to*9*dt}
- else{ // walker and tripod
-  const onFloor=e.y+e.h>=GY-.01;
-  if(e.type==='walker'){if(e.x<0||e.x>W-e.w)e.vx=(e.x<0?1:-1)*11*fast;else if(onFloor)e.vx=to*11*fast;
-   if(onFloor&&((e.vx>0&&e.x+e.w<BX&&e.x+e.w>BX-4)||(e.vx<0&&e.x>BX+10&&e.x<BX+14)))e.vy=-58}
-  else{if(onFloor){const off=e.x<0||e.x>W-e.w;e.vx=(e.x<0?1:e.x>W-e.w?-1:to)*7*fast;
-    if(!off&&e.cool<=0){e.vy=-64;e.vx=Math.max(-40,Math.min(40,(px-cx)/.85));e.cool=2.2;beep(120,.25,'triangle',300)}
-    else if((e.vx>0&&e.x+e.w<BX&&e.x+e.w>BX-4)||(e.vx<0&&e.x>BX+10&&e.x<BX+14)){e.vy=-58;e.vx*=3}}}
-  e.x+=e.vx*dt;e.vy+=150*dt;e.y+=e.vy*dt;
-  let floor=GY;for(const s of solids)if(e.x<s.x+s.w&&e.x+e.w>s.x){if(e.y+e.h-e.vy*dt<=s.y+1)floor=Math.min(floor,s.y);else if(onFloor||e.vy>0){ /* bumped side */ e.x-=e.vx*dt;if(e.vy>=0)e.vy=-58}}
-  if(e.vy>=0&&e.y+e.h>=floor){e.y=floor-e.h;e.vy=0}}}
+ else if(e.type==='spider'){const low=GY-e.h-1,tgt=e.down?low:9;
+  const free=slide(e,'y',Math.max(-14,Math.min(20*fast,(tgt-e.y)*3))*dt);
+  if((Math.abs(e.y-tgt)<1||(e.down&&!free))&&e.cool<=0){e.down=!e.down;e.cool=e.down?1:2}
+  if(!e.down&&e.y<12)e.x+=to*9*dt}
+ else{ // walker and tripod: squares hold them up for a moment before they leap
+  const onFloor=e.vy>=0&&standing(e),off=e.x<0||e.x>W-e.w,sp=(e.type==='walker'?11:7)*fast;
+  if(onFloor){e.vx=(e.x<0?1:e.x>W-e.w?-1:to)*sp;
+   if(e.type==='tripod'&&!off&&e.cool<=0){e.vy=-64;e.vx=Math.max(-40,Math.min(40,(px-cx)/.85));e.cool=2.2;beep(120,.25,'triangle',300)}}
+  if(!slide(e,'x',e.vx*dt)&&onFloor){e.stuck=(e.stuck||0)+dt;
+   if(e.stuck>1.4){e.stuck=0;e.vy=-68;e.vx=Math.sign(e.vx)*Math.max(sp,22)}}
+  e.vy+=150*dt;if(!slide(e,'y',e.vy*dt))e.vy=0}}
 
 function update(dt){
  movePlayer(dt);
@@ -130,13 +169,14 @@ function update(dt){
  if(!queue.length&&!foes.length){score+=wave*100;nextWave()}
  for(const e of foes)moveFoe(e,dt);
  for(const s of shots){const n=3;for(let i=0;i<n&&!s.dead;i++){s.x+=s.vx*dt/n;s.y+=s.vy*dt/n;
-   if(solids.some(o=>over(s,o))){s.dead=true;burst(s.x+(s.vx>0?s.w:0),s.y,3);break}
+   if(blockAt(s)){s.dead=true;burst(s.x+(s.vx>0?s.w:0),s.y,3);break}
    const e=foes.find(e=>e.hp>0&&over(s,e));
    if(e){s.dead=true;e.hp--;e.flash=.08;burst(s.x,s.y,4);beep(150,.06,'square',80);
     if(e.hp<=0){score+=PTS[e.type];burst(e.x+e.w/2,e.y+e.h/2,28);beep(300,.25,'sawtooth',40,.08)}}}
   if(s.x<-5||s.x>W+5||s.y<-5)s.dead=true}
- for(const b of beams){b.y+=b.vy*dt;const s=solids.find(o=>over(b,o));
-  if(s||b.y+b.h>=GY){b.dead=true;burst(b.x,s?s.y:GY-1,9);beep(90,.1,'square',40)}
+ for(const b of beams){b.y+=b.vy*dt;const sq=blockAt(b);
+  if(sq){b.dead=true;burst(b.x,b.y+b.h-1,9);bite(sq,b.x);continue}
+  if(b.y+b.h>=GY){b.dead=true;burst(b.x,GY-1,9);beep(90,.1,'square',40)}
   if(over(b,{x:P.x+1,y:P.y+1,w:6,h:7})){b.dead=true;hurt()}}
  foes=foes.filter(e=>e.hp>0);
  for(const e of foes)if(touching(P,ART.hero,Math.round(P.x),e,e.a,Math.round(e.x)))hurt();
