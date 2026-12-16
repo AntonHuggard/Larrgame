@@ -1,5 +1,11 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html>
+<head>
+  <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+  <link rel="icon" href="thing.png" />
+</head>
+<body>
 <title>Larrgame</title>
+
 <meta name="claude:search" content="Larrgame is a black and white pixel art arcade shooter. You run and jump as a small two-eared creature, shooting sideways and upwards at horned flyers, a laser bomber, a red-eyed spider, walkers and spider webs. Destructible squares give cover, bombers can dig the ground away to an eerie underground level, you can ride evil bombers, friendly bombers drop blue and green power-ups, and an 8-bit ragtime tune plays. Keyboard and touch controls.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -20,7 +26,7 @@ button.on,button:focus-visible{background:#333}
 </style>
 <main>
 <canvas id="c" width="120" height="68" aria-label="Larrgame play area"></canvas>
-<p id="keys"><b>← →</b> move &nbsp; <b>Space</b> or <b>↑</b> jump &nbsp; <b>Z</b> shoot sideways &nbsp; <b>X</b> shoot up &nbsp; <b>P</b> pause &nbsp; <b>Land on a bomber or flyer</b> to ride it (arrows steer; a bomber fires red lasers down, a horned flyer fires green ones sideways with Z; Space gets off) &nbsp; <b>N</b> music &nbsp; <b>M</b> all sound</p>
+<p id="keys"><b>← →</b> move &nbsp; <b>Space</b> or <b>↑</b> jump &nbsp; <b>Z</b> shoot sideways &nbsp; <b>X</b> shoot up &nbsp; <b>P</b> pause &nbsp; <b>N</b> music &nbsp; <b>M</b> all sound</p>
 <div id="pad">
  <div><button data-k="left" aria-label="Move left">◀</button><button data-k="right" aria-label="Move right">▶</button></div>
  <div><button id="mus" aria-label="Music on or off">♪</button></div>
@@ -195,7 +201,8 @@ function rideStep(dt){const r=P.ride;P.cs-=dt;P.cu-=dt;P.inv-=dt;P.trap=0;tickPo
  if(dx)slide(c,'x',dx*dt);if(dy)slide(c,'y',dy*dt);
  r.x=Math.max(0,Math.min(W-r.w,c.x));r.y=c.y+P.h;
  P.x=r.x+r.w/2-P.w/2;P.y=r.y-P.h;P.vy=0;P.ground=true;if(dx)P.dir=Math.sign(dx);
- if(r.type==='horned'){if((K.side||tap.side)&&P.cs<=0){P.cs=.24;shots.push({x:P.dir>0?P.x+P.w:P.x-4,y:Math.round(P.y)+4,w:4,h:1,vx:P.dir*85,vy:0});beep(700,.08,'square',250,.025)}}
+ if(r.type==='horned'){if((K.side||tap.side)&&P.cs<=0){P.cs=.24;shots.push({x:P.dir>0?P.x+P.w:P.x-4,y:Math.round(P.y)+4,w:4,h:1,vx:P.dir*85,vy:0});beep(700,.08,'square',250,.025)}
+  if((K.up||tap.up)&&P.cu<=0){P.cu=.3;const v=++vol;for(const o of [2,5])shots.push({x:Math.round(P.x+o),y:P.y-4,w:1,h:4,vx:0,vy:-85,v});beep(900,.08,'square',350,.025)}}
  else if((K.side||tap.side||K.up||tap.up)&&P.cs<=0){P.cs=.22;shots.push({x:Math.round(r.x+r.w/2),y:r.y+r.h+1,w:1,h:4,vx:0,vy:85,r:1});beep(700,.08,'square',250,.025)}}
 function kill(e){if(e.k)return;e.k=1;e.hp=0;if(e.holding&&P.held===e)releasePlayer();if(e.carry){const b=e.carry;b.taken=false;b.fall=1;b.vy=0;b.fy=b.y;e.carry=null}score+=PTS[e.type];burst(e.x+e.w/2,e.y+e.h/2,28);beep(300,.25,'sawtooth',40,.08)}
 function shrink(){P.x+=8;P.y+=16;P.w=P.h=8;P.ghost=false;P.x=Math.min(P.x,W-8);while(blockAt(P)&&P.y>0)P.y--;beep(600,.3,'square',150,.05)}
@@ -329,8 +336,9 @@ function draw(){const BG=under?env.bg:'#000';rect(0,0,W,H,BG);if(under&&state!==
  if(state==='win'){mid('YOU WIN',12,'#b5e61d');mid('YOU ESCAPED',20);mid('SCORE '+score,30);mid(score>=best?'NEW BEST':'BEST '+best,37,'#b5e61d');if(wait<=0)mid('SPACE OR TAP TO PLAY AGAIN',46,'#8a8a8a')}
  if(state==='over'){mid('GAME OVER',16,'#ed1c24');mid('SCORE '+score,26);mid(score&&score>=best?'NEW BEST':'BEST '+best,33,'#b5e61d');if(wait<=0)mid('SPACE OR TAP TO RETRY',42,'#8a8a8a')}}
 
+const rideBtns=[...document.querySelectorAll('#pad button[data-k=down],#pad button[data-k=drop]')];let rideShown=null;
 let last=0;
-function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;
+function loop(t){const rd=!!(P&&P.ride&&state==='play');if(rd!==rideShown){rideShown=rd;for(const b of rideBtns)b.hidden=!rd}const dt=Math.min(.033,(t-last)/1000||0);last=t;
  if(state!=='pause'){time+=dt;wait-=dt;
   if(state==='play'){update(dt);for(const k in tap)delete tap[k]}
   if(under&&state==='play'){dripT-=dt;if(dripT<=0){dripT=(1.2+Math.random()*2.5)/env.rate;const x=4+(Math.random()*(W-8)|0);drips.push({x,y:CL[x]+1})}for(const d of drips){d.y+=45*dt;if(d.y>=Math.min(gh[d.x],waterY)-1){d.d=1;beep(1700+Math.random()*600,.35,'sine',900,.02)}}drips=drips.filter(d=>!d.d)}
