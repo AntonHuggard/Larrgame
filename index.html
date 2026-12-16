@@ -20,7 +20,7 @@ button.on,button:focus-visible{background:#333}
 </style>
 <main>
 <canvas id="c" width="120" height="68" aria-label="Larrgame play area"></canvas>
-<p id="keys"><b>← →</b> move &nbsp; <b>Space</b> or <b>↑</b> jump &nbsp; <b>Z</b> shoot sideways &nbsp; <b>X</b> shoot up &nbsp; <b>P</b> pause &nbsp; <b>Land on a bomber or flyer</b> to ride it (arrows steer, fire shoots red down, Space gets off) &nbsp; <b>N</b> music &nbsp; <b>M</b> all sound</p>
+<p id="keys"><b>← →</b> move &nbsp; <b>Space</b> or <b>↑</b> jump &nbsp; <b>Z</b> shoot sideways &nbsp; <b>X</b> shoot up &nbsp; <b>P</b> pause &nbsp; <b>Land on a bomber or flyer</b> to ride it (arrows steer; a bomber fires red lasers down, a horned flyer fires green ones sideways with Z; Space gets off) &nbsp; <b>N</b> music &nbsp; <b>M</b> all sound</p>
 <div id="pad">
  <div><button data-k="left" aria-label="Move left">◀</button><button data-k="right" aria-label="Move right">▶</button></div>
  <div><button id="mus" aria-label="Music on or off">♪</button></div>
@@ -104,7 +104,7 @@ function crater(x){const c=Math.floor(x/5)*5;for(let k=c;k<c+5;k++)if(k>=0&&k<W)
 const makeBlocks=()=>[[31,GY-BH],[79,GY-BH],[12,35],[55,35],[98,35]].map(([x,y])=>({x,y,m:Array.from({length:BH},()=>Array(BW).fill(true))}));
 const cell=(b,i,j)=>i>=0&&i<BW&&j>=0&&(j<BH?b.m[j][i]:b.y+BH===GY&&b.m[BH-1][i]);
 function blockAt(r){if(r.ghost)return;const x0=Math.floor(r.x+.01),x1=Math.ceil(r.x+r.w-.01),y0=Math.floor(r.y+.01),y1=Math.ceil(r.y+r.h-.01);
- return blocks.find(b=>{if(b.fall||(r.ig&&b.taken))return false;if(r.walks&&b.y+BH<GY)return false;for(let y=Math.max(y0,b.y);y<Math.min(y1,b.y+BH);y++)for(let x=Math.max(x0,b.x);x<Math.min(x1,b.x+BW);x++)if(b.m[y-b.y][x-b.x])return true;return false})}
+ return blocks.find(b=>{if(b.fall||r.skip===b||(r.ig&&b.taken))return false;if(r.walks&&b.y+BH<GY)return false;for(let y=Math.max(y0,b.y);y<Math.min(y1,b.y+BH);y++)for(let x=Math.max(x0,b.x);x<Math.min(x1,b.x+BW);x++)if(b.m[y-b.y][x-b.x])return true;return false})}
 // move one axis in small steps; returns false if a square (or the floor) stopped it
 function slide(o,axis,d){const n=Math.ceil(Math.abs(d)/.5)||1;for(let i=0;i<n;i++){const was=o[axis];o[axis]+=d/n;
   if(blockAt(o)){o[axis]=d>0?Math.max(was,Math.floor(o[axis]+(axis==='x'?o.w:o.h))-(axis==='x'?o.w:o.h)):was;if(blockAt(o))o[axis]=was;return false}
@@ -153,19 +153,40 @@ function makeBlocksRand(){const out=[],n=3+(Math.random()*4|0),mask=()=>Array.fr
   if(out.some(b=>x<b.x+BW&&x+BW>b.x))continue;out.push({x,y,m:mask()})}return out}
 const inWater=o=>under&&o.y+o.h>waterY;
 function waterDraw(){if(waterY>=GY)return;const wy=Math.round(waterY);g.globalAlpha=.42;g.fillStyle=env.water;for(let x=0;x<W;x++){const b=Math.min(gh[x],H);if(b>wy)g.fillRect(x,wy,1,b-wy)}g.globalAlpha=1;for(let x=0;x<W;x++)if((x+((time*5)|0))%5===0)rect(x,wy,1,1,'#bfe9ff')}
+function playerGrabbable(e){return !P.ride&&!(P.giant>0)&&!P.held&&P.inv<=0&&state==='play'&&!foes.some(f=>f!==e&&f.type==='spider'&&(f.holding||f.target==='P'))}
+function releasePlayer(){const e=P.held;if(e){e.holding=false;e.drag=null;e.sc=5}P.held=null;while(blockAt(P)&&P.y>0)P.y--}
 function stealStep(e,dt){
- if(e.carry){const b=e.carry;e.y=Math.max(2,e.y-18*dt);b.y=Math.round(e.y+e.h);b.x=Math.round(e.x+e.w/2-BW/2);
+ e.skip=e.carry||(e.target&&e.target!=='P'?e.target:null);
+ if(e.holding){
+  if(e.drag&&(e.drag.hp<=0||!foes.includes(e.drag)))e.drag=null;
+  if(e.drag){const f=e.drag,fx=f.x+f.w/2,ty=Math.max(2,Math.min(GY-e.h-P.h,f.y+f.h/2-P.h/2-e.h));
+   const bx=slide(e,'x',Math.max(-22,Math.min(22,(fx-(e.x+e.w/2))*2))*dt),by=slide(e,'y',Math.max(-22,Math.min(22,(ty-e.y)*2))*dt);
+   e.bt=(bx&&by)?0:(e.bt||0)+dt;if(e.bt>1.5){P.x=e.x+e.w/2-P.w/2;P.y=e.y+e.h;P.inv=0;releasePlayer();return true}
+   e.x=Math.max(0,Math.min(W-e.w,e.x));
+   if(Math.abs(fx-(e.x+e.w/2))<5&&Math.abs(ty-e.y)<3){P.x=e.x+e.w/2-P.w/2;P.y=e.y+e.h;P.inv=0;releasePlayer();return true}}
+  else{const ok=slide(e,'y',-18*dt);e.bt=ok?0:(e.bt||0)+dt;if(e.bt>1.5){releasePlayer();return true}e.y=Math.max(2,e.y);if(e.y<=2.05){P.inv=0;hurt();releasePlayer();return true}}
+  P.x=e.x+e.w/2-P.w/2;P.y=e.y+e.h;P.vy=0;return true}
+ if(e.carry){const b=e.carry,ok=slide(e,'y',-18*dt);e.bt=ok?0:(e.bt||0)+dt;if(e.bt>1.5){b.taken=false;b.fall=1;b.vy=0;b.fy=b.y;e.carry=null;e.sc=3;return true}e.y=Math.max(2,e.y);b.y=Math.round(e.y+e.h);b.x=Math.round(e.x+e.w/2-BW/2);
   if(e.y<=2.05){blocks=blocks.filter(o=>o!==b);e.carry=null;e.sc=4;beep(900,.3,'triangle',200,.04)}return true}
  if(e.sc===undefined)e.sc=2;e.sc-=dt;if(e.sc>0)return false;
- if(!e.target||!blocks.includes(e.target)||(e.target.taken&&e.target.owner!==e)||e.target.y+BH>=GY)e.target=null;
- if(!e.target){const free=blocks.filter(b=>!b.taken&&!b.fall&&b.y+BH<GY);if(!free.length)return false;e.target=free[Math.random()*free.length|0]}
+ if(e.target==='P'){if(!playerGrabbable(e)){e.target=null;e.sc=3;return false}}
+ else if(e.target&&(!blocks.includes(e.target)||(e.target.taken&&e.target.owner!==e)||e.target.fall))e.target=null;
+ if(!e.target){const free=blocks.filter(b=>!b.taken&&!b.fall),gp=playerGrabbable(e);
+  if(free.length&&(!gp||Math.random()<.6))e.target=free[Math.random()*free.length|0];else if(gp)e.target='P';else return false}
+ if(e.target==='P'){const dx=P.x+P.w/2-(e.x+e.w/2);
+  if(Math.abs(dx)>2&&!slide(e,'x',Math.sign(dx)*16*dt))slide(e,'y',-20*dt);
+  if(Math.abs(dx)>6)slide(e,'y',(9-e.y)*2*dt);else if(!slide(e,'y',24*dt)){e.bt=(e.bt||0)+dt;if(e.bt>2){e.target=null;e.sc=3;e.bt=0;return true}}else e.bt=0;
+  if(e.y+e.h>=P.y&&Math.abs(dx)<=6){e.y=P.y-e.h;e.holding=true;P.held=e;e.target=null;
+   const others=foes.filter(f=>f!==e&&f.type!=='web'&&!f.ridden&&f.hp>0).sort((a,b)=>Math.abs(a.x-e.x)-Math.abs(b.x-e.x));
+   e.drag=others.length&&Math.abs(others[0].x-e.x)<80?others[0]:null;beep(200,.25,'sawtooth',500,.05)}
+  return true}
  const b=e.target,cx=b.x+BW/2,mx=e.x+e.w/2;
- if(Math.abs(cx-mx)>2){e.x+=Math.sign(cx-mx)*16*dt;e.y+=(9-e.y)*2*dt}
- else{e.y+=24*dt;if(e.y+e.h>=b.y){e.y=b.y-e.h;e.carry=b;b.taken=true;b.owner=e;e.target=null;beep(200,.25,'sawtooth',500,.05)}}
+ if(Math.abs(cx-mx)>2){if(!slide(e,'x',Math.sign(cx-mx)*16*dt))slide(e,'y',-20*dt);slide(e,'y',(9-e.y)*2*dt)}
+ else{if(!slide(e,'y',24*dt)){e.bt=(e.bt||0)+dt;if(e.bt>2){e.target=null;e.sc=3;e.bt=0;return true}}else e.bt=0;if(e.y+e.h>=b.y-.01){e.y=b.y-e.h;e.carry=b;b.taken=true;b.owner=e;e.target=null;beep(200,.25,'sawtooth',500,.05)}}
  return true}
 function topY(b,x0,x1){let m=null;for(let i=Math.max(0,Math.floor(x0)-b.x);i<=Math.min(BW-1,Math.ceil(x1)-1-b.x);i++){const j=b.m.findIndex(r=>r[i]);if(j>=0&&(m===null||j<m))m=j}return m===null?null:b.y+m}
 function botY(b,x0,x1){let m=null;for(let i=Math.max(0,Math.floor(x0)-b.x);i<=Math.min(BW-1,Math.ceil(x1)-1-b.x);i++){let j=-1;for(let k=BH-1;k>=0;k--)if(b.m[k][i]){j=k;break}if(j>=0&&(m===null||j>m))m=j}return m===null?null:b.y+m+1}
-function cutThread(e){e.gnd=1;e.a=ART.gspider;e.x+=(e.w-23)/2;e.w=23;e.h=10;e.walks=true;e.vy=0;e.vx=0;e.cool=1;
+function cutThread(e){if(e.holding&&P.held===e)releasePlayer();e.target=null;e.gnd=1;e.a=ART.gspider;e.x+=(e.w-23)/2;e.w=23;e.h=10;e.walks=true;e.vy=0;e.vx=0;e.cool=1;
  if(e.carry){const b=e.carry;b.taken=false;b.fall=1;b.vy=0;b.fy=b.y;e.carry=null}beep(900,.2,'triangle',150,.05)}
 function dismount(){if(P.ride){P.ride.ridden=false;P.ride=null;P.inv=Math.max(P.inv,1)}}
 function rideStep(dt){const r=P.ride;P.cs-=dt;P.cu-=dt;P.inv-=dt;P.trap=0;tickPow(dt);
@@ -174,17 +195,18 @@ function rideStep(dt){const r=P.ride;P.cs-=dt;P.cu-=dt;P.inv-=dt;P.trap=0;tickPo
  if(dx)slide(c,'x',dx*dt);if(dy)slide(c,'y',dy*dt);
  r.x=Math.max(0,Math.min(W-r.w,c.x));r.y=c.y+P.h;
  P.x=r.x+r.w/2-P.w/2;P.y=r.y-P.h;P.vy=0;P.ground=true;if(dx)P.dir=Math.sign(dx);
- if((K.side||tap.side||K.up||tap.up)&&P.cs<=0){P.cs=.22;shots.push({x:Math.round(r.x+r.w/2),y:r.y+r.h+1,w:1,h:4,vx:0,vy:85,r:1});beep(700,.08,'square',250,.025)}}
-function kill(e){if(e.k)return;e.k=1;e.hp=0;if(e.carry){const b=e.carry;b.taken=false;b.fall=1;b.vy=0;b.fy=b.y;e.carry=null}score+=PTS[e.type];burst(e.x+e.w/2,e.y+e.h/2,28);beep(300,.25,'sawtooth',40,.08)}
+ if(r.type==='horned'){if((K.side||tap.side)&&P.cs<=0){P.cs=.24;shots.push({x:P.dir>0?P.x+P.w:P.x-4,y:Math.round(P.y)+4,w:4,h:1,vx:P.dir*85,vy:0});beep(700,.08,'square',250,.025)}}
+ else if((K.side||tap.side||K.up||tap.up)&&P.cs<=0){P.cs=.22;shots.push({x:Math.round(r.x+r.w/2),y:r.y+r.h+1,w:1,h:4,vx:0,vy:85,r:1});beep(700,.08,'square',250,.025)}}
+function kill(e){if(e.k)return;e.k=1;e.hp=0;if(e.holding&&P.held===e)releasePlayer();if(e.carry){const b=e.carry;b.taken=false;b.fall=1;b.vy=0;b.fy=b.y;e.carry=null}score+=PTS[e.type];burst(e.x+e.w/2,e.y+e.h/2,28);beep(300,.25,'sawtooth',40,.08)}
 function shrink(){P.x+=8;P.y+=16;P.w=P.h=8;P.ghost=false;P.x=Math.min(P.x,W-8);while(blockAt(P)&&P.y>0)P.y--;beep(600,.3,'square',150,.05)}
-function setPower(p){dismount();
+function setPower(p){dismount();releasePlayer();
  if(p==='blue')P.blue=7;
  if(p==='green'){if(!(P.giant>0)){P.x=Math.max(0,Math.min(W-24,P.x-8));P.y=Math.max(0,P.y-16);P.w=P.h=24;P.ghost=true;P.trap=0}P.giant=7}
  beep(500,.4,'square',1200,.06)}
 function tickPow(dt){if(P.blue>0)P.blue-=dt;if(P.giant>0){P.giant-=dt;if(P.giant<=0){P.giant=0;shrink()}}}
 function boxLine(x,y,w,h,c){rect(x,y,w,1,c);rect(x,y+h-1,w,1,c);rect(x,y,1,h,c);rect(x+w-1,y,1,h,c)}
 function win(){state='win';wait=1.2;score+=1000;beep(600,.6,'square',1600,.08);if(score>best){best=score;try{localStorage.setItem('larr-best',best)}catch(e){}}}
-function descend(){under=true;depth++;score+=500;const r=P.ride;foes=r?[r]:[];beams=[];shots=[];rays=[];goods=[];goodT=30+Math.random()*20;
+function descend(){under=true;depth++;score+=500;P.held=null;const r=P.ride;foes=r?[r]:[];beams=[];shots=[];rays=[];goods=[];goodT=30+Math.random()*20;
  gh=Array(W).fill(GY);env=randomEnv();CL=genCL();blocks=makeBlocksRand();waterY=GY-3;P.x=Math.max(0,Math.min(W-P.w,P.x));if(r){r.x=Math.max(0,Math.min(W-r.w,r.x));r.y=P.h+2;P.x=r.x+r.w/2-P.w/2;P.y=r.y-P.h}else P.y=-P.h-2;P.vy=0;P.inv=2.5;nextWave();waveT=2.6;beep(120,1,'sawtooth',30,.1)}
 function rayBurst(){const cx=P.x+P.w/2,cy=P.y+P.h/2;beep(1000,.25,'sawtooth',200,.05);
  for(let a=0;a<8;a++){const dx=Math.cos(a*Math.PI/4),dy=Math.sin(a*Math.PI/4),pts=[];
@@ -221,9 +243,10 @@ function moveFoe(e,dt){e.t+=dt;e.flash-=dt;e.cool-=dt;const cx=e.x+e.w/2,px=P.x+
   else{if(!slide(e,'x',e.vx*dt))e.vx=-e.vx;if(e.x<0)e.vx=Math.abs(e.vx);if(e.x>W-e.w)e.vx=-Math.abs(e.vx);
    const home=e.home??e.y;slide(e,'y',(Math.sin(e.t*4)*8+(e.y>home+2?-22:0))*dt);
    if(e.cool<=0&&Math.abs(px-cx)<35&&e.x>0&&e.x<W-e.w){e.swoop=true;e.home=home;const T=.8,d=Math.max(8,P.y+P.h-e.h-e.y);e.vy=2*d/T;e.pull=-e.vy/T;e.sx=(px-cx)/T*.8;beep(600,.3,'triangle',200)}}}
- else if(e.type==='bomber'){e.x+=e.vx*dt;if(e.x<0)e.vx=Math.abs(e.vx);if(e.x>W-e.w)e.vx=-Math.abs(e.vx);
+ else if(e.type==='bomber'){if(!slide(e,'x',e.vx*dt))e.vx=-e.vx;if(e.x<0)e.vx=Math.abs(e.vx);if(e.x>W-e.w)e.vx=-Math.abs(e.vx);
   if(e.cool<=0){e.cool=Math.max(.8,2-wave*.08);beams.push({x:Math.round(e.x)+6,y:e.y+e.h,w:1,h:5,vy:42*fast});beep(1200,.2,'sawtooth',200,.03)}}
  else if(e.type==='spider'){
+  if(!e.gnd&&!e.holding&&blockAt(e)){e.y-=30*dt;return}
   e.wt=(e.wt??2.5)-dt;
   if(e.gnd){const onF=e.vy>=0&&standing(e);
    if(onF){e.vx=Math.abs(px-cx)>3?to*16*fast:0;if(e.cool<=0&&Math.abs(px-cx)<40){e.vy=-48;e.vx=to*42;e.cool=2}}
@@ -233,7 +256,7 @@ function moveFoe(e,dt){e.t+=dt;e.flash-=dt;e.cool-=dt;const cx=e.x+e.w/2,px=P.x+
    return}
   if(e.wt<=0&&!e.carry&&e.y<14){e.wt=5.5;if(foes.filter(f=>f.type==='web').length<3)spawnWeb(e)}
   if(stealStep(e,dt))return;
-  slide(e,'y',Math.max(-14,Math.min(20*fast,(9-e.y)*3))*dt);e.x=Math.max(0,Math.min(W-e.w,e.x+Math.max(-9,Math.min(9,(px-cx)*1.5))*dt))}
+  slide(e,'y',Math.max(-14,Math.min(20*fast,(9-e.y)*3))*dt);slide(e,'x',Math.max(-9,Math.min(9,(px-cx)*1.5))*dt);e.x=Math.max(0,Math.min(W-e.w,e.x))}
  else{ // walker and tripod: squares hold them up for a moment before they leap
   const onFloor=e.vy>=0&&standing(e),off=e.x<0||e.x>W-e.w,sp=(e.type==='walker'?11:7)*fast;
   if(onFloor){e.vx=(e.x<0?1:e.x>W-e.w?-1:to)*sp;
@@ -246,8 +269,10 @@ function moveFoe(e,dt){e.t+=dt;e.flash-=dt;e.cool-=dt;const cx=e.x+e.w/2,px=P.x+
   if(e.type==='walker'&&e.vy<0){for(const b of blocks){if(!stk(b))continue;const bY=botY(b,e.x,e.x+e.w);if(bY==null||!(e.y<bY&&e.y+e.h>bY))continue;const ny=Math.floor(e.y-(bY-b.y));if(ny<1)continue;const tY=topY(b,P.x,P.x+P.w),on=tY!=null&&Math.abs(P.y+P.h-tY)<=2;b.y=ny;if(on){P.y=topY(b,P.x,P.x+P.w)-P.h;P.vy=0}break}}}}
 
 function update(dt){
+ if(P.ride&&(P.ride.hp<=0||!foes.includes(P.ride)))dismount();
+ if(P.held&&(P.held.hp<=0||!foes.includes(P.held)))releasePlayer();
  movePlayer(dt);
- if(!P.ride&&!(P.giant>0)&&P.vy>0)for(const e of foes)if((e.type==='bomber'||e.type==='horned')&&!e.ridden){const fb=P.y+P.h;if(P.x+P.w>e.x+2&&P.x<e.x+e.w-2&&fb>=e.y-1&&fb<=e.y+5&&!blockAt({x:e.x,y:e.y-P.h,w:e.w,h:e.h+P.h})){P.ride=e;e.ridden=true;e.swoop=false;P.y=e.y-P.h;P.vy=0;P.trap=0;beep(400,.1,'square',700,.04);break}}
+ if(!P.ride&&!P.held&&!(P.giant>0)&&P.vy>0)for(const e of foes)if((e.type==='bomber'||e.type==='horned')&&!e.ridden){const fb=P.y+P.h;if(P.x+P.w>e.x+2&&P.x<e.x+e.w-2&&fb>=e.y-1&&fb<=e.y+5&&!blockAt({x:e.x,y:e.y-P.h,w:e.w,h:e.h+P.h})){P.ride=e;e.ridden=true;e.swoop=false;P.y=e.y-P.h;P.vy=0;P.trap=0;beep(400,.1,'square',700,.04);break}}
  if((P.giant>0)&&(P.blue>0)&&P.y+P.h<0){win();return}
  if(P.ride&&P.ride.y<=0){win();return}
  if(P.ride?P.ride.y>=H:P.y>=H){descend();return}
