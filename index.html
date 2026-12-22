@@ -60,15 +60,16 @@ const TUNE=[...A,'G|B4 D5 F5 B4 - D5 F5 .','C|C5 E5 G5 C5 - E5 G5 .','D|F#5 A5 D
 //        root, fifth below, chord
 const CH={C:['C3','G2','E4 G4 C5'],F:['F2','C3','F4 A4 C5'],G:['G2','D3','F4 G4 B4'],D:['D3','A2','F#4 A4 C5'],c:['C3','G2','E4 A#4 C5'],B:['A#2','F2','F4 A#4 D5']};
 const hz=n=>{const m=n.match(/([A-G])(#?)(\d)/);return 440*2**(({C:-9,D:-7,E:-5,F:-4,G:-2,A:0,B:2}[m[1]]+(m[2]?1:0))/12+(m[3]-4))};
-const STEP=.145,song={i:0,t:0};let music=true,noise;
+const STEP=.145,song={i:0,t:0};
+const tempo=()=>Math.max(.6,Math.pow(.93,Math.floor(((typeof wave==='number'?wave:1)-1)/3)));let music=true,noise;
 function note(f,t,d,type,v){const o=ac.createOscillator(),n=ac.createGain();o.type=type;o.frequency.value=f;n.gain.setValueAtTime(v,t);n.gain.setValueAtTime(v,t+d*.6);n.gain.linearRampToValueAtTime(0,t+d);o.connect(n).connect(ac.destination);o.start(t);o.stop(t+d)}
 function tick(t){if(!noise){noise=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate);const a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length)}
  const s=ac.createBufferSource(),n=ac.createGain();s.buffer=noise;n.gain.value=.012;s.connect(n).connect(ac.destination);s.start(t)}
-function step(t){const i=song.i%(TUNE.length*8),bar=TUNE[i/8|0],k=i%8,[root,fifth,chord]=CH[bar.c],m=bar.m[k];
- if(m!=='-'&&m!=='.'){let len=1;while(bar.m[k+len]==='-')len++;note(hz(m),t,STEP*len*.95,'square',.022)}
- if(k%4===0)note(hz(k?fifth:root),t,STEP*1.6,'triangle',.11);
- if(k%4===2){for(const n of chord.split(' '))note(hz(n),t,STEP*.8,'square',.007);tick(t)}
- song.i++}
+function step(t){const ST=STEP*tempo(),i=song.i%(TUNE.length*8),bar=TUNE[i/8|0],k=i%8,[root,fifth,chord]=CH[bar.c],m=bar.m[k];
+ if(m!=='-'&&m!=='.'){let len=1;while(bar.m[k+len]==='-')len++;note(hz(m),t,ST*len*.95,'square',.022)}
+ if(k%4===0)note(hz(k?fifth:root),t,ST*1.6,'triangle',.11);
+ if(k%4===2){for(const n of chord.split(' '))note(hz(n),t,ST*.8,'square',.007);tick(t)}
+ song.i++;return ST}
 function echoBus(){if(!echo){echo=ac.createGain();const d=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter();d.delayTime.value=.37;fb.gain.value=.58;lp.type='lowpass';lp.frequency.value=1300;echo.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(ac.destination)}return echo}
 function enote(f,t,d,type,v,dest){const o=ac.createOscillator(),n=ac.createGain();o.type=type;o.frequency.value=f;n.gain.setValueAtTime(.0001,t);n.gain.linearRampToValueAtTime(v,t+d*.15);n.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(n).connect(dest||ac.destination);o.start(t);o.stop(t+d+.05)}
 const DK=['D3','D#3','F3','G3','A3','A#3','D4','D#4','F4','G#3'];let uc=0;
@@ -80,7 +81,7 @@ function underStep(t){const k=uc++%32,e=echoBus(),r=env.root,sc=env.scale,F=i=>r
  return .42}
 setInterval(()=>{if(!ac||ac.state!=='running')return;if(mute||!music||state==='pause'||document.hidden){song.t=0;return}
  if(song.t<ac.currentTime)song.t=ac.currentTime+.05;
- while(song.t<ac.currentTime+.15){song.t+=under?underStep(song.t):(step(song.t),STEP)}},30);
+ while(song.t<ac.currentTime+.15){song.t+=under?underStep(song.t):step(song.t)}},30);
 
 /* input */
 const K={},tap={};
@@ -218,7 +219,8 @@ function descend(){under=true;depth++;score+=500;P.held=null;const r=P.ride;foes
 function rayBurst(){const cx=P.x+P.w/2,cy=P.y+P.h/2;beep(1000,.25,'sawtooth',200,.05);
  for(let a=0;a<8;a++){const dx=Math.cos(a*Math.PI/4),dy=Math.sin(a*Math.PI/4),pts=[];
   for(let d=P.w/2;d<140;d+=.7){const x=cx+dx*d,y=cy+dy*d;if(x<0||x>=W||y<0||y>=H||y>=floorY({x,w:1}))break;if(blockAt({x,y,w:1,h:1}))break;pts.push([x|0,y|0]);
-   for(const e of foes)if(e.hp>0&&x>=e.x&&x<e.x+e.w&&y>=e.y&&y<e.y+e.h)kill(e)}
+   for(const e of foes)if(e.hp>0&&x>=e.x&&x<e.x+e.w&&y>=e.y&&y<e.y+e.h)kill(e);
+   for(let k=goods.length-1;k>=0;k--){const q=goods[k];if(x>=q.x&&x<q.x+13&&y>=3&&y<15){goods.splice(k,1);burst(q.x+6,9,26);beep(220,.3,'sawtooth',40,.08)}}}
   rays.push({pts,t:.15})}}
 function outline(a,x,y,c){x=Math.round(x);y=Math.round(y);const h=a.length,w=a[0].length,f=(i,j)=>i>=0&&j>=0&&i<w&&j<h&&a[j][i]!=='.';
  for(let j=-1;j<=h;j++)for(let i=-1;i<=w;i++)if(!f(i,j)){let n=false;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)if(f(i+u,j+v))n=true;if(n)rect(x+i,y+j,1,1,c)}}
@@ -250,7 +252,8 @@ function moveFoe(e,dt){e.t+=dt;e.flash-=dt;e.cool-=dt;const cx=e.x+e.w/2,px=P.x+
   else{if(!slide(e,'x',e.vx*dt))e.vx=-e.vx;if(e.x<0)e.vx=Math.abs(e.vx);if(e.x>W-e.w)e.vx=-Math.abs(e.vx);
    const home=e.home??e.y;slide(e,'y',(Math.sin(e.t*4)*8+(e.y>home+2?-22:0))*dt);
    if(e.cool<=0&&Math.abs(px-cx)<35&&e.x>0&&e.x<W-e.w){e.swoop=true;e.home=home;const T=.8,d=Math.max(8,P.y+P.h-e.h-e.y);e.vy=2*d/T;e.pull=-e.vy/T;e.sx=(px-cx)/T*.8;beep(600,.3,'triangle',200)}}}
- else if(e.type==='bomber'){if(!slide(e,'x',e.vx*dt))e.vx=-e.vx;if(e.x<0)e.vx=Math.abs(e.vx);if(e.x>W-e.w)e.vx=-Math.abs(e.vx);
+ else if(e.type==='bomber'){if(!slide(e,'x',e.vx*dt))e.vx=-e.vx;let turn=false;if(e.x<0&&e.vx<0){e.vx=Math.abs(e.vx);turn=true}if(e.x>W-e.w&&e.vx>0){e.vx=-Math.abs(e.vx);turn=true}
+  if(turn){e.vx=Math.sign(e.vx)*Math.min(40,Math.abs(e.vx)*1.1);if(e.y<40)slide(e,'y',Math.min(3,40-e.y))}
   if(e.cool<=0){e.cool=Math.max(.8,2-wave*.08);beams.push({x:Math.round(e.x)+6,y:e.y+e.h,w:1,h:5,vy:42*fast});beep(1200,.2,'sawtooth',200,.03)}}
  else if(e.type==='spider'){
   if(!e.gnd&&!e.holding&&blockAt(e)){e.y-=30*dt;return}
@@ -291,6 +294,7 @@ function update(dt){
  for(const s of shots){const n=3;for(let i=0;i<n&&!s.dead;i++){s.x+=s.vx*dt/n;s.y+=s.vy*dt/n;
    {const q=blockAt({x:s.x,y:s.y,w:s.w,h:s.h,ig:1});if(q){s.dead=true;burst(s.x+(s.vx>0?s.w:0),s.y+(s.vy>0?s.h:0),3);if(s.r)bite(q,s.x);break}}
    if(s.vy===0)for(const f of foes)if(f.type==='spider'&&!f.gnd&&over(s,{x:Math.round(f.x)+10,y:0,w:1,h:Math.max(1,f.y)}))cutThread(f);
+   {const gq=goods.findIndex(q=>over(s,{x:q.x,y:3,w:13,h:12}));if(gq>=0){const q=goods[gq];goods.splice(gq,1);burst(q.x+6,9,26);beep(220,.3,'sawtooth',40,.08);s.dead=true;break}}
    const e=foes.find(e=>e.hp>0&&!e.ridden&&over(s,e));
    if(e){s.dead=true;if(s.v&&e.lv===s.v)break;e.lv=s.v;e.hp--;e.flash=.08;burst(s.x,s.y,4);beep(150,.06,'square',80);
     if(e.hp<=0)kill(e)}}
